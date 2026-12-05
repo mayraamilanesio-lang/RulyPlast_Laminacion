@@ -161,7 +161,9 @@ legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
         <legend><i style="background:var(--navy)"></i>Materias primas asignadas</legend>
         <div class="grid">
           <div class="f w2"><label for="b50">Bobina 50 cm <small>(para impresión)</small></label><select id="b50"></select></div>
+          <div class="f"><label for="k50">Kg a destinar</label><input id="k50" type="number" step="0.1" min="0"></div>
           <div class="f w2"><label for="b52">Bobina 52 cm <small>(para laminación)</small></label><select id="b52"></select></div>
+          <div class="f"><label for="k52">Kg a destinar</label><input id="k52" type="number" step="0.1" min="0"></div>
         </div>
         <div class="verdict" id="verd"></div>
       </fieldset>
@@ -264,10 +266,12 @@ legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
   <div class="reps">
     <div class="rep"><b>Pedidos en curso</b><span>Pedidos no finalizados con su etapa actual y fecha de entrega.</span><div><button class="btn sm" data-r="curso">PDF</button><button class="btn sm" data-r="curso" data-p="1">Imprimir</button></div></div>
     <div class="rep"><b>Stock disponible</b><span>Bobinas disponibles, reservadas y observadas, con kilos por ancho.</span><div><button class="btn sm" data-r="stock">PDF</button><button class="btn sm" data-r="stock" data-p="1">Imprimir</button></div></div>
-    <div class="rep"><b>Consumo por pedido</b><span>Kilos consumidos y obtenidos en cada etapa, con la merma de cada una.</span><div><button class="btn sm" data-r="consumo">PDF</button><button class="btn sm" data-r="consumo" data-p="1">Imprimir</button></div></div>
+    <div class="rep"><b>Materia prima y merma</b><span>Kilos de bobina destinados, usados y devueltos por pedido, y la merma de cada etapa.</span><div><button class="btn sm" data-r="consumo">PDF</button><button class="btn sm" data-r="consumo" data-p="1">Imprimir</button></div></div>
   </div>
-  <h3 style="font-size:20px;margin:8px 0 12px">Consumo y merma por pedido</h3>
-  <div class="tw"><table><thead><tr><th>N° NP</th><th>Etapa</th><th>Consumido kg</th><th>Obtenido kg</th><th>Merma</th></tr></thead><tbody id="tbC"></tbody></table></div>
+  <h3 style="font-size:20px;margin:8px 0 12px">Materia prima por pedido</h3>
+  <div class="tw" style="margin-bottom:24px"><table><thead><tr><th>N° NP</th><th>Bobina</th><th>Destinado kg</th><th>Usado kg</th><th>Devuelto kg</th><th class="hide-s">Diferencia vs destinado</th></tr></thead><tbody id="tbM"></tbody></table></div>
+  <h3 style="font-size:20px;margin:8px 0 12px">Consumo y merma por etapa</h3>
+  <div class="tw"><table><thead><tr><th>N° NP</th><th>Etapa</th><th>Entrada kg</th><th>Obtenido kg</th><th>Merma</th></tr></thead><tbody id="tbC"></tbody></table></div>
 </section>
 
 </main>
@@ -312,22 +316,22 @@ function seed(){
  bob:[
   B('B-2201',50,'BOPP 20 µm',118,'ALLPACK S.A.','0001-00045231','2026-11-10','Consumida','9071',[{t:'18/11/2026 09:12',a:'Reservada',d:'NP 9071'},{t:'19/11/2026 08:05',a:'Consumida',d:'Impresión NP 9071 · 118 kg'}]),
   B('B-2202',52,'PEBD 40 µm',132,'Grupo Simpa','0003-00012877','2026-11-12','Consumida','9071',[{t:'18/11/2026 09:12',a:'Reservada',d:'NP 9071'},{t:'20/11/2026 11:30',a:'Consumida',d:'Laminación NP 9071 · 132 kg'}]),
-  B('B-2210',50,'BOPP 20 µm',120,'ALLPACK S.A.','0001-00045610','2026-11-24','Consumida','9088',[{t:'27/11/2026 08:30',a:'Reservada',d:'NP 9088'},{t:'02/12/2026 10:20',a:'Consumida',d:'Impresión NP 9088 · 120 kg'}]),
+  Object.assign(B('B-2210',50,'BOPP 20 µm',120,'ALLPACK S.A.','0001-00045610','2026-11-24','Disponible',undefined,[{t:'27/11/2026 08:30',a:'Reservada',d:'NP 9088 · 120 kg destinados de 120 kg'},{t:'02/12/2026 10:20',a:'Sobrante devuelto',d:'Impresión NP 9088 · usados 116 kg · vuelven 4 kg al stock'}]),{kg:4}),
   B('B-2211',52,'PEBD 40 µm',128,'Grupo Simpa','0003-00013002','2026-11-24','Reservada','9088',[{t:'27/11/2026 08:30',a:'Reservada',d:'NP 9088'}]),
-  B('B-2215',50,'BOPP 20 µm',121,'ALLPACK S.A.','0001-00045799','2026-11-28','Reservada','9101',[{t:'02/12/2026 11:03',a:'Reservada',d:'NP 9101'}]),
+  B('B-2215',50,'BOPP 20 µm',121,'ALLPACK S.A.','0001-00045799','2026-11-28','Reservada','9101',[{t:'02/12/2026 11:03',a:'Reservada',d:'NP 9101 · 100 kg destinados de 121 kg'}]),
   B('B-2216',52,'PEBD 40 µm',130,'NOVA S.R.L.','0002-00008123','2026-11-28','Reservada','9101',[{t:'02/12/2026 11:03',a:'Reservada',d:'NP 9101'}]),
   B('B-2220',50,'BOPP 20 µm',119,'ALLPACK S.A.','0001-00045901','2026-12-01','Disponible'),
   B('B-2221',50,'PET 12 µm',96,'APC S.A.','0004-00002211','2026-12-01','Disponible'),
   B('B-2224',52,'PEBD 40 µm',131,'NOVA S.R.L.','0002-00008177','2026-12-01','Disponible'),
   {id:'B-2226',a:52,mat:'PEBD 45 µm',kg:135,kg0:135,prov:'Grupo Simpa',rem:'0003-00013140',lp:'LP-2226',f:'2026-12-03',est:'Observada',mov:[{t:'03/12/2026 09:40',a:'Ingreso observado',d:'Remito 0003-00013140 · llegó sin protocolo de calidad · etiqueta amarilla',u:'Eugenia M.'}]}],
  ord:[
-  {np:'9071',fecha:'2026-11-18',cli:'Menudencias del Centro S.R.L.',trab:'Bolsa laminada 30x40',cant:15000,ent:'2026-11-30',mat:'BOPP + PEBD',ancho:300,largo:400,esp:60,imp:'1 cara',col:'Rojo, negro',b50:'B-2201',b52:'B-2202',est:'Finalizado',et:{imp:1,lam:1,ref:1},lote:'L-9071',final:'14.820 bolsas',
-   log:[{t:'18/11/2026 09:12',a:'Pedido registrado',d:'Bobinas B-2201 y B-2202 asignadas',u:'Eugenia M.'},{t:'18/11/2026 10:40',a:'Habilitado para producción',u:'Eugenia M.'},{t:'19/11/2026 08:05',a:'Impresión',k:'imp',op:'David Pereyra',maq:'Impresora 1',con:118,obt:114},{t:'20/11/2026 11:30',a:'Laminación',k:'lam',op:'Mariano Sosa',maq:'Laminadora 1',con:246,obt:240},{t:'20/11/2026 12:10',a:'No conformidad NC-001',d:'Laminación · 4 kg con burbujas · rechazado como scrap',nc:1},{t:'21/11/2026 15:10',a:'Refilado',k:'ref',op:'Lucas Ferreyra',maq:'Refiladora 1',con:236,obt:228},{t:'21/11/2026 17:00',a:'Lote generado y pedido finalizado',d:'Lote L-9071 · 14.820 bolsas',u:'Operario de planta'}]},
+  {np:'9071',fecha:'2026-11-18',cli:'Menudencias del Centro S.R.L.',trab:'Bolsa laminada 30x40',cant:15000,ent:'2026-11-30',mat:'BOPP + PEBD',ancho:300,largo:400,esp:60,imp:'1 cara',col:'Rojo, negro',b50:'B-2201',b52:'B-2202',mp:{b50:{ini:118,dest:118,usado:118,sob:0},b52:{ini:132,dest:132,usado:132,sob:0}},est:'Finalizado',et:{imp:1,lam:1,ref:1},lote:'L-9071',final:'14.820 bolsas',
+   log:[{t:'18/11/2026 09:12',a:'Pedido registrado',d:'Bobinas B-2201 y B-2202 asignadas',u:'Eugenia M.'},{t:'18/11/2026 10:40',a:'Habilitado para producción',u:'Eugenia M.'},{t:'19/11/2026 08:05',a:'Impresión',k:'imp',op:'David Pereyra',maq:'Impresora 1',con:118,obt:114},{t:'20/11/2026 11:30',a:'Laminación',k:'lam',op:'Mariano Sosa',maq:'Laminadora 1',con:246,obt:240},{t:'20/11/2026 12:10',a:'No conformidad NC-001',d:'Laminación · 4 kg con burbujas · rechazado como scrap',nc:1},{t:'21/11/2026 15:10',a:'Refilado',k:'ref',op:'Lucas Ferreyra',maq:'Refiladora 1',con:236,obt:228},{t:'21/11/2026 17:00',a:'Lote generado y pedido finalizado',d:'Lote L-9071 · 14.820 bolsas · materia prima usada 250 kg · producto 228 kg · merma 22 kg (8,8%)',u:'Operario de planta'}]},
   {np:'9079',fecha:'2026-11-22',cli:'LAND L S.A.',trab:'Envase snack 20x30',cant:20000,ent:'2026-12-10',mat:'BOPP + BOPP',ancho:200,largo:300,esp:40,imp:'1 cara',col:'4 colores',est:'Cancelado',et:{},
    log:[{t:'22/11/2026 09:50',a:'Pedido registrado',d:'Sin bobinas disponibles',u:'Eugenia M.'},{t:'25/11/2026 12:15',a:'Pedido cancelado',d:'El cliente modificó el diseño',u:'Eugenia M.'}]},
-  {np:'9088',fecha:'2026-11-27',cli:'LOGRO S.A.',trab:'Bolsa laminada 25x35',cant:10000,ent:'2026-12-09',mat:'BOPP + PEBD',ancho:250,largo:350,esp:55,imp:'2 caras',col:'Negro',b50:'B-2210',b52:'B-2211',est:'En producción',et:{imp:1},
-   log:[{t:'27/11/2026 08:30',a:'Pedido registrado',d:'Bobinas B-2210 y B-2211 asignadas',u:'Eugenia M.'},{t:'27/11/2026 09:00',a:'Habilitado para producción',u:'Eugenia M.'},{t:'02/12/2026 10:20',a:'Impresión',k:'imp',op:'Carla Gómez',maq:'Impresora 2',con:120,obt:116}]},
-  {np:'9101',fecha:'2026-12-02',cli:'Kika',trab:'Bolsa laminada 30x40',cant:15000,ent:'2026-12-16',mat:'BOPP + PEBD',ancho:300,largo:400,esp:50,imp:'2 caras',col:'Negro',b50:'B-2215',b52:'B-2216',est:'Registrado',et:{},
+  {np:'9088',fecha:'2026-11-27',cli:'LOGRO S.A.',trab:'Bolsa laminada 25x35',cant:10000,ent:'2026-12-09',mat:'BOPP + PEBD',ancho:250,largo:350,esp:55,imp:'2 caras',col:'Negro',b50:'B-2210',b52:'B-2211',mp:{b50:{ini:120,dest:120,usado:116,sob:4},b52:{ini:128,dest:120}},est:'En producción',et:{imp:1},
+   log:[{t:'27/11/2026 08:30',a:'Pedido registrado',d:'Bobinas B-2210 y B-2211 asignadas',u:'Eugenia M.'},{t:'27/11/2026 09:00',a:'Habilitado para producción',u:'Eugenia M.'},{t:'02/12/2026 10:20',a:'Impresión',k:'imp',op:'Carla Gómez',maq:'Impresora 2',con:116,obt:112,d:'Bobina B-2210: usados 116 kg · 4 kg devueltos al stock'}]},
+  {np:'9101',fecha:'2026-12-02',cli:'Kika',trab:'Bolsa laminada 30x40',cant:15000,ent:'2026-12-16',mat:'BOPP + PEBD',ancho:300,largo:400,esp:50,imp:'2 caras',col:'Negro',b50:'B-2215',b52:'B-2216',mp:{b50:{ini:121,dest:100},b52:{ini:130,dest:110}},est:'Registrado',et:{},
    log:[{t:'02/12/2026 11:03',a:'Pedido registrado',d:'Bobinas B-2215 y B-2216 asignadas',u:'Eugenia M.'}]},
   {np:'9105',fecha:'2026-12-04',cli:'Naranja X',trab:'Sobre laminado 15x22',cant:8000,ent:'2026-12-18',mat:'PET + PEBD',ancho:150,largo:220,esp:45,imp:'1 cara',col:'Naranja',est:'Pendiente de materias primas',et:{},
    log:[{t:'04/12/2026 14:40',a:'Pedido registrado',d:'Sin bobinas suficientes',u:'Eugenia M.'}]}],
@@ -337,10 +341,10 @@ function seed(){
  };
 }
 
-let S;try{S=JSON.parse(localStorage.getItem('rp-lam2'))}catch(e){}
+let S;try{S=JSON.parse(localStorage.getItem('rp-lam3'))}catch(e){}
 if(!S||!S.ord||!S.nc)S=seed();
 const undoStack=[];
-const save=()=>{try{localStorage.setItem('rp-lam2',JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem('rp-lam3',JSON.stringify(S))}catch(e){}};
 const snap=()=>{undoStack.push(JSON.stringify(S));if(undoStack.length>30)undoStack.shift();$('#undo').disabled=false};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2800)};
 const bob=id=>S.bob.find(b=>b.id===id);
@@ -352,6 +356,10 @@ const uName=()=>S.user==='adm'?'Eugenia M.':'Operario de planta';
 const btn=(label,perm,attrs,cls='btn')=>can(perm)?`<button class="${cls}" ${attrs}>${label}</button>`:`<button class="${cls}" disabled title="Requiere perfil ${PNAME[perm]}">${label}</button>`;
 const bmov=(b,a,d)=>b.mov.push({t:ahora(),a,d,u:uName()});
 const nextB=()=>'B-'+(Math.max(...S.bob.map(b=>+b.id.slice(2)))+1);
+const MPK=[['b50','50 cm','Impresión'],['b52','52 cm','Laminación']];
+function mpRows(o){return MPK.filter(([k])=>o[k]).map(([k,a,et])=>{const m=(o.mp||{})[k]||{},b=bob(o[k]);return {k,id:o[k],a,et,b,ini:m.ini??b?.kg0,dest:m.dest??m.ini??b?.kg0,usado:m.usado,sob:m.sob}})}
+function balance(o){const R=mpRows(o),us=R.reduce((t,r)=>t+(r.usado||0),0),dest=R.reduce((t,r)=>t+(r.dest||0),0),dev=R.reduce((t,r)=>t+(r.sob||0),0),fin=o.log.filter(l=>l.k==='ref').pop()?.obt;return {R,us,dest,dev,fin,merma:fin!=null&&us?us-fin:null}}
+function reservar(o,k,id,dest){const b=bob(id);o[k]=id;o.mp=o.mp||{};o.mp[k]={ini:b.kg,dest};b.est='Reservada';b.np=o.np;bmov(b,'Reservada',`NP ${o.np} · ${num(dest)} kg destinados de ${num(b.kg)} kg`)}
 const nextNc=()=>'NC-'+String(S.nc.length+1).padStart(3,'0');
 
 /* ---------- Registrar ---------- */
@@ -371,7 +379,7 @@ function verdict(){
  const ok=$('#b50').value&&$('#b52').value;
  $('#verd').innerHTML=(ok?'<b style="color:var(--ok)">Bobinas asignadas</b>El pedido queda <b style="display:inline">Registrado</b> y listo para habilitar en producción.':'<b style="color:var(--warn)">Faltan bobinas</b>El pedido queda en <b style="display:inline">Pendiente de materias primas</b> hasta que se reciban las bobinas.')+(can('pedido')?'':'<br><span style="color:var(--bad)">Con el perfil Producción no se pueden registrar pedidos.</span>');
 }
-$('#b50').addEventListener('change',verdict);$('#b52').addEventListener('change',verdict);
+for(const a of [50,52])$('#b'+a).addEventListener('change',()=>{const b=bob($('#b'+a).value);$('#k'+a).value=b?b.kg:'';verdict()});
 $('#fReg').addEventListener('reset',()=>setTimeout(()=>{$('#fecha').value=hoy();$('#np').value=nextNp();$('#err').textContent='';verdict()}));
 $('#fReg').addEventListener('submit',e=>{
  e.preventDefault();
@@ -381,10 +389,11 @@ $('#fReg').addEventListener('submit',e=>{
  if(req.length){$('#err').textContent='Completá los campos obligatorios.';$('#'+req[0]).focus();return}
  if(ord(g('np'))){$('#err').textContent='Ya existe un pedido con ese N° de Nota de Pedido.';$('#np').focus();return}
  if(g('ent')<g('fecha')){$('#err').textContent='La fecha de entrega no puede ser anterior a la del pedido.';$('#ent').focus();return}
- snap();
  const b50=g('b50'),b52=g('b52'),ok=b50&&b52;
- const o={np:g('np'),fecha:g('fecha'),cli:g('cli'),trab:g('trab'),cant:+g('cant'),ent:g('ent'),mat:g('mat'),ancho:+g('ancho'),largo:+g('largo'),esp:+g('esp'),imp:g('imp'),col:g('col'),b50:ok?b50:'',b52:ok?b52:'',est:ok?'Registrado':'Pendiente de materias primas',et:{},log:[{t:ahora(),a:'Pedido registrado',d:ok?`Bobinas ${b50} y ${b52} asignadas`:'Sin bobinas suficientes',u:uName()}]};
- if(ok)for(const id of [b50,b52]){const b=bob(id);b.est='Reservada';b.np=o.np;bmov(b,'Reservada','NP '+o.np)}
+ if(ok)for(const a of [50,52]){const k=+g('k'+a),b=bob(g('b'+a));if(!k||k>b.kg){$('#err').textContent=`Los kg a destinar de la bobina de ${a} cm tienen que ser entre 1 y ${b.kg}.`;$('#k'+a).focus();return}}
+ snap();
+ const o={np:g('np'),fecha:g('fecha'),cli:g('cli'),trab:g('trab'),cant:+g('cant'),ent:g('ent'),mat:g('mat'),ancho:+g('ancho'),largo:+g('largo'),esp:+g('esp'),imp:g('imp'),col:g('col'),b50:'',b52:'',est:ok?'Registrado':'Pendiente de materias primas',et:{},log:[{t:ahora(),a:'Pedido registrado',d:ok?`Bobinas ${b50} (${g('k50')} kg) y ${b52} (${g('k52')} kg) asignadas`:'Sin bobinas suficientes',u:uName()}]};
+ if(ok){reservar(o,'b50',b50,+g('k50'));reservar(o,'b52',b52,+g('k52'))}
  S.ord.unshift(o);save();e.target.reset();render();
  toast(`Pedido NP ${o.np} guardado como "${o.est}"`);
  location.hash='estados';
@@ -449,28 +458,40 @@ function accion(a,o,k){
  if(a==='asig'){
   const op=w=>S.bob.filter(b=>b.a===w&&b.est==='Disponible').map(b=>b.id);
   if(!op(50).length||!op(52).length)return toast('Faltan bobinas de 50 o 52 cm disponibles: recibilas desde Stock de bobinas');
-  return abrir('var(--navy)',`<h3>Asignar bobinas · NP ${esc(o.np)}</h3><p>Se reservan para este pedido y dejan de figurar como disponibles.</p><div class="grid"><div class="f"><label for="a50">Bobina 50 cm</label>${opSel('a50',op(50))}</div><div class="f"><label for="a52">Bobina 52 cm</label>${opSel('a52',op(52))}</div></div>`,()=>{
-   snap();o.b50=$('#a50').value;o.b52=$('#a52').value;for(const id of [o.b50,o.b52]){const b=bob(id);b.est='Reservada';b.np=o.np;bmov(b,'Reservada','NP '+o.np)}
-   o.est='Registrado';olog(o,'Bobinas asignadas',`${o.b50} y ${o.b52}`);done(o,'con bobinas asignadas')});
+  abrir('var(--navy)',`<h3>Asignar bobinas · NP ${esc(o.np)}</h3><p>Se reservan para este pedido y dejan de figurar como disponibles.</p><div class="grid"><div class="f"><label for="a50">Bobina 50 cm</label>${opSel('a50',op(50))}</div><div class="f"><label for="ak50">Kg a destinar</label><input id="ak50" type="number" step="0.1"></div><div class="f"><label for="a52">Bobina 52 cm</label>${opSel('a52',op(52))}</div><div class="f"><label for="ak52">Kg a destinar</label><input id="ak52" type="number" step="0.1"></div></div>`,()=>{
+   for(const a of [50,52]){const k=+$('#ak'+a).value,b=bob($('#a'+a).value);if(!k||k>b.kg)return `Los kg de la bobina de ${a} cm tienen que ser entre 1 y ${b.kg}.`}
+   snap();reservar(o,'b50',$('#a50').value,+$('#ak50').value);reservar(o,'b52',$('#a52').value,+$('#ak52').value);
+   o.est='Registrado';olog(o,'Bobinas asignadas',`${o.b50} (${o.mp.b50.dest} kg) y ${o.b52} (${o.mp.b52.dest} kg)`);done(o,'con bobinas asignadas')});
+  for(const a of [50,52]){const s=$('#a'+a),f=()=>{$('#ak'+a).value=bob(s.value).kg};s.onchange=f;f()}
+  return;
  }
  if(a==='etapa'){
   const e=ETAPAS.find(x=>x.k===k),i=ETAPAS.indexOf(e);
   const prev=i?o.log.filter(l=>l.k===ETAPAS[i-1].k).pop():null;
-  const bid=k==='imp'?o.b50:k==='lam'?o.b52:null,b=bob(bid);
-  const base=k==='imp'?b?.kg:k==='lam'?(prev?.obt||0)+(b?.kg||0):prev?.obt;
-  const sob=bid?`<div class="f w2"><label for="sob">Sobrante de la bobina ${esc(bid)} que vuelve al stock <small>(kg, opcional)</small></label><input id="sob" type="number" step="0.1" min="0" value="0"></div>`:'';
-  return abrir(e.c,`<h3>Registrar ${e.n.toLowerCase()} · NP ${esc(o.np)}</h3><p>${k==='imp'?`Bobina ${esc(o.b50)} de 50 cm (${b?.kg} kg).`:k==='lam'?`Bobina impresa + bobina ${esc(o.b52)} de 52 cm (${b?.kg} kg).`:'Material laminado de la etapa anterior.'}</p>
+  const mk=k==='imp'?'b50':k==='lam'?'b52':null,b=mk?bob(o[mk]):null,m=mk?(o.mp||{})[mk]||{ini:b?.kg,dest:b?.kg}:null;
+  const entrada=k==='imp'?'':`<div class="verdict" style="margin:0 0 14px">Entrada de la etapa anterior: <b style="display:inline">${num(prev?.obt)} kg</b> ${k==='lam'?'de material impreso':'de material laminado'}</div>`;
+  const mpHtml=b?`<div class="f w2" style="background:var(--panel);border-radius:12px;padding:12px"><label>Materia prima · bobina ${esc(b.id)} (${b.a} cm)</label><span style="font-size:15px">La bobina tiene <b>${num(b.kg)} kg</b> · se destinaron <b>${num(m.dest)} kg</b> a este pedido</span>
+   <div class="grid" style="margin-top:8px"><div class="f"><label for="us">Kg usados de la bobina</label><input id="us" type="number" step="0.1" value="${m.dest}"></div><div class="f"><label>Sobrante que vuelve al stock</label><output id="sobOut" style="font-size:22px;font-weight:800;padding-top:6px"></output></div></div><small id="usNote" style="color:var(--warn)"></small></div>`:'';
+  abrir(e.c,`<h3>Registrar ${e.n.toLowerCase()} · NP ${esc(o.np)}</h3><p>${k==='imp'?'Se imprime la bobina de 50 cm.':k==='lam'?'Se une el material impreso con la bobina de 52 cm.':'Se recortan los bordes del material laminado.'}</p>${entrada}
    <div class="grid"><div class="f"><label for="op">Operario</label>${opSel('op',OPER)}</div><div class="f"><label for="maq">Máquina</label>${opSel('maq',MAQ[k])}</div>
-   <div class="f"><label for="con">Consumido <small>(kg)</small></label><input id="con" type="number" step="0.1" value="${base||''}"></div><div class="f"><label for="obt">Obtenido <small>(kg)</small></label><input id="obt" type="number" step="0.1"></div>
-   ${sob}<div class="f w2"><label for="obs">Observaciones</label><textarea id="obs" placeholder="Opcional"></textarea></div></div>`,()=>{
-    const con=+$('#con').value,obt=+$('#obt').value,s=bid?+$('#sob').value||0:0;
-    if(!con||!obt)return 'Cargá las cantidades consumida y obtenida.';
-    if(obt>con)return 'Lo obtenido no puede superar lo consumido.';
-    if(b&&s>=b.kg)return 'El sobrante tiene que ser menor que los kilos de la bobina.';
-    snap();o.et[k]=1;
-    if(b){if(s>0){b.kg=+(s.toFixed(1));b.est='Disponible';bmov(b,'Consumo parcial',`${e.n} NP ${o.np} · ${num(b.kg)} kg devueltos al stock`);delete b.np}else{bmov(b,'Consumida',`${e.n} NP ${o.np} · ${num(b.kg)} kg`);b.kg=0;b.est='Consumida'}}
-    olog(o,e.n,$('#obs').value.trim()+(s>0?(($('#obs').value.trim()?' · ':'')+`Sobrante de ${s} kg devuelto al stock`):''),{k,op:$('#op').value,maq:$('#maq').value,con,obt,u:undefined});
+   ${mpHtml}<div class="f w2"><label for="obt">Kg obtenidos al terminar la etapa</label><input id="obt" type="number" step="0.1"></div>
+   <div class="f w2"><label for="obs">Observaciones</label><textarea id="obs" placeholder="Opcional"></textarea></div></div>`,()=>{
+    const us=b?+$('#us').value:0,obt=+$('#obt').value;
+    if(b&&(!us||us<0))return 'Indicá cuántos kg de la bobina se usaron.';
+    if(b&&us>b.kg)return `No se pueden usar más de ${b.kg} kg: es lo que tiene la bobina.`;
+    const con=k==='imp'?us:k==='lam'?(prev?.obt||0)+us:(prev?.obt||0);
+    if(!obt)return 'Indicá los kg obtenidos.';
+    if(obt>con)return `Lo obtenido no puede superar lo que entró a la etapa (${num(con)} kg).`;
+    snap();o.et[k]=1;let d='';
+    if(b){const sob=+(b.kg-us).toFixed(1);o.mp=o.mp||{};o.mp[mk]=Object.assign({ini:b.kg,dest:b.kg},o.mp[mk],{usado:us,sob});
+     d=`Bobina ${b.id}: usados ${num(us)} kg`+(sob>0?` · ${num(sob)} kg devueltos al stock`:' · bobina consumida completa')+(us>m.dest?` · se usaron ${num(+(us-m.dest).toFixed(1))} kg más de lo destinado`:'');
+     if(sob>0){bmov(b,'Sobrante devuelto',`${e.n} NP ${o.np} · usados ${num(us)} kg · vuelven ${num(sob)} kg al stock`);b.kg=sob;b.est='Disponible';delete b.np}
+     else{bmov(b,'Consumida',`${e.n} NP ${o.np} · ${num(us)} kg`);b.kg=0;b.est='Consumida'}}
+    const ob=$('#obs').value.trim();
+    olog(o,e.n,[d,ob].filter(Boolean).join(' · '),{k,op:$('#op').value,maq:$('#maq').value,con,obt,u:undefined});
     done(o,e.n.toLowerCase()+' registrada')});
+  if(b){const u=$('#us'),f=()=>{const v=+u.value||0,sb=+(b.kg-v).toFixed(1);$('#sobOut').textContent=(sb>=0?num(sb):'—')+' kg';$('#usNote').textContent=v>m.dest?`Se están usando ${num(+(v-m.dest).toFixed(1))} kg más de lo destinado.`:''};u.oninput=f;f()}
+  return;
  }
  if(a==='nc')return abrir('var(--warn)',`<h3>No conformidad · NP ${esc(o.np)}</h3><p>Material que no cumple la especificación en alguna etapa. Queda registrado en Calidad y en la trazabilidad del pedido.</p>
   <div class="grid"><div class="f"><label for="nEt">Etapa</label>${opSel('nEt',ETAPAS.map(x=>x.n))}</div><div class="f"><label for="nKg">Cantidad afectada <small>(kg)</small></label><input id="nKg" type="number" step="0.1"></div>
@@ -479,10 +500,16 @@ function accion(a,o,k){
   const kg=+$('#nKg').value,m=$('#nMot').value.trim();if(!kg||!m)return 'Indicá la cantidad y el motivo.';
   snap();const id=nextNc();S.nc.unshift({id,t:ahora(),tipo:'No conformidad en producción',ref:`NP ${o.np} · ${$('#nEt').value}`,cant:kg+' kg',desc:m,dest:$('#nDes').value,est:'Abierta',u:uName()});
   olog(o,'No conformidad '+id,`${$('#nEt').value} · ${kg} kg · ${m} · ${$('#nDes').value.toLowerCase()}`,{nc:1});done(o,'con no conformidad '+id)});
- if(a==='lote')return abrir('var(--navy)',`<h3>Generar lote · NP ${esc(o.np)}</h3><p>El lote toma el número de la Nota de Pedido y queda vinculado a las bobinas ${esc(o.b50)} y ${esc(o.b52)}.</p><div class="grid"><div class="f"><label for="lt">N° de lote</label><input id="lt" value="L-${esc(o.np)}"></div><div class="f"><label for="fin">Cantidad final <small>(bolsas)</small></label><input id="fin" type="number" value="${o.cant}"></div></div>`,()=>{
+ if(a==='lote')return abrir('var(--navy)',`<h3>Generar lote · NP ${esc(o.np)}</h3><p>El lote toma el número de la Nota de Pedido y queda vinculado a las bobinas ${esc(o.b50)} y ${esc(o.b52)}.</p>${balHtml(o)}<div class="grid" style="margin-top:16px"><div class="f"><label for="lt">N° de lote</label><input id="lt" value="L-${esc(o.np)}"></div><div class="f"><label for="fin">Cantidad final <small>(bolsas)</small></label><input id="fin" type="number" value="${o.cant}"></div></div>`,()=>{
   const fin=+$('#fin').value;if(!fin)return 'Indicá la cantidad final.';
-  snap();o.lote=$('#lt').value.trim()||'L-'+o.np;o.final=num(fin)+' bolsas';o.est='Finalizado';
-  olog(o,'Lote generado y pedido finalizado',`Lote ${o.lote} · ${o.final}`);done(o,'finalizado')});
+  snap();o.lote=$('#lt').value.trim()||'L-'+o.np;o.final=num(fin)+' bolsas';o.est='Finalizado';const B=balance(o);
+  olog(o,'Lote generado y pedido finalizado',`Lote ${o.lote} · ${o.final} · materia prima usada ${num(B.us)} kg · producto ${num(B.fin)} kg · merma ${num(+B.merma.toFixed(1))} kg (${(B.merma/B.us*100).toFixed(1).replace('.',',')}%)`);done(o,'finalizado')});
+}
+function balHtml(o){
+ const B=balance(o);if(!B.R.length)return '<p style="color:var(--mute);margin:0">Sin bobinas asignadas.</p>';
+ const v=x=>x==null?'<span style="color:var(--mute)">pendiente</span>':num(x);
+ return `<div class="tw"><table><thead><tr><th>Bobina</th><th>Destinado kg</th><th>Usado kg</th><th>Devuelto kg</th></tr></thead><tbody>${B.R.map(r=>`<tr><td class="nw"><b>${esc(r.id)}</b> <small style="color:var(--mute)">${r.a} · ${r.et.toLowerCase()}</small></td><td class="n">${num(r.dest)}</td><td class="n">${v(r.usado)}</td><td class="n">${v(r.sob)}</td></tr>`).join('')}</tbody></table></div>
+ <div class="kpis" style="margin:12px 0 0;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))"><div class="kpi"><span>Materia prima usada</span><b>${num(B.us)}</b><small>kg</small></div><div class="kpi"><span>Devuelto al stock</span><b>${num(B.dev)}</b><small>kg</small></div><div class="kpi"><span>Producto obtenido</span><b>${B.fin!=null?num(B.fin):'—'}</b><small>kg</small></div><div class="kpi"><span>Merma</span><b style="${B.merma/B.us>.06?'color:var(--bad)':''}">${B.merma!=null?num(+B.merma.toFixed(1)):'—'}</b><small>${B.merma!=null?'kg · '+(B.merma/B.us*100).toFixed(1)+'%':''}</small></div></div>`;
 }
 function done(o,msg){save();render();toast(`NP ${o.np} ${msg}`)}
 
@@ -573,6 +600,7 @@ function lista(){
  const q=$('#q').value.trim().toLowerCase(),es=$('#hEst').value,d1=$('#d1').value,d2=$('#d2').value;
  return S.ord.filter(o=>(!q||[o.np,o.cli,o.trab,o.lote,o.b50,o.b52].join(' ').toLowerCase().includes(q))&&(!es||(es==='act'?activo(o):o.est===es))&&(!d1||o.fecha>=d1)&&(!d2||o.fecha<=d2)).sort((x,y)=>y.fecha.localeCompare(x.fecha));
 }
+function mpTabla(){const R=[];for(const o of [...S.ord].sort((x,y)=>y.fecha.localeCompare(x.fecha)))if(o.est!=='Cancelado')for(const r of mpRows(o))R.push({np:o.np,id:r.id,a:r.a,dest:r.dest,usado:r.usado,sob:r.sob,dif:r.usado!=null?+(r.usado-r.dest).toFixed(1):null});return R}
 function consumo(){
  const R=[];for(const o of [...S.ord].sort((x,y)=>y.fecha.localeCompare(x.fecha)))for(const l of o.log.filter(l=>l.k))R.push({np:o.np,et:ETAPAS.find(e=>e.k===l.k).n,con:l.con,obt:l.obt,m:(100-l.obt/l.con*100).toFixed(1)});return R;
 }
@@ -580,6 +608,7 @@ function hist(){
  const L=lista();
  $('#tb').innerHTML=L.length?L.map(o=>`<tr data-id="${esc(o.np)}" class="${o.np===selNp?'sel':''}" tabindex="0"><td class="nw"><b>${esc(o.np)}</b></td><td class="nw">${fd(o.fecha)}</td><td>${esc(o.cli)}</td><td class="hide-s">${esc(o.trab)}</td><td class="n">${num(o.cant)}</td><td><span class="st" style="color:${ESTCOL[o.est]}">${esc(sub(o))}</span></td><td class="hide-s nw">${esc(o.lote||'—')}</td></tr>`).join(''):'<tr><td colspan="7" style="text-align:center;color:var(--mute);padding:30px">Ningún pedido coincide con los filtros.</td></tr>';
  $('#dlNote').textContent=(DL||!inClaude)?`El informe incluye los ${L.length} pedidos filtrados.`:'Las descargas se habilitan al abrir la página publicada en Claude.';
+ $('#tbM').innerHTML=mpTabla().map(r=>`<tr><td class="nw"><b>${esc(r.np)}</b></td><td class="nw">${esc(r.id)} <small style="color:var(--mute)">${r.a}</small></td><td class="n">${num(r.dest)}</td><td class="n">${r.usado!=null?num(r.usado):'<span style="color:var(--mute)">pendiente</span>'}</td><td class="n">${r.sob!=null?num(r.sob):'—'}</td><td class="n hide-s" style="${r.dif>0?'color:var(--bad);font-weight:700':''}">${r.dif==null?'—':(r.dif>0?'+':'')+num(r.dif)+' kg'}</td></tr>`).join('')||'<tr><td colspan="6" style="color:var(--mute)">Sin bobinas asignadas.</td></tr>';
  $('#tbC').innerHTML=consumo().map(r=>`<tr><td class="nw"><b>${esc(r.np)}</b></td><td>${esc(r.et)}</td><td class="n">${num(r.con)}</td><td class="n">${num(r.obt)}</td><td class="n" style="${r.m>4?'color:var(--bad);font-weight:700':''}">${r.m}%</td></tr>`).join('')||'<tr><td colspan="5" style="color:var(--mute)">Todavía no hay etapas registradas.</td></tr>';
  detalle();
 }
@@ -590,7 +619,8 @@ function detalle(){
  const bs=[o.b50,o.b52].filter(Boolean).map(id=>bob(id)).filter(Boolean);
  $('#det').innerHTML=`<div class="det"><div class="card"><div class="ord-h" style="margin-bottom:14px"><h3 style="margin:0">NP ${esc(o.np)}</h3><span class="st" style="color:${ESTCOL[o.est]}">${esc(sub(o))}</span></div>
  <dl class="kv"><dt>Cliente</dt><dd>${esc(o.cli)}</dd><dt>Trabajo</dt><dd>${esc(o.trab)}</dd><dt>Cantidad</dt><dd>${num(o.cant)} bolsas</dd><dt>Especificación</dt><dd>${esc(o.mat)} · ${o.ancho}×${o.largo} mm · ${o.esp} µm</dd><dt>Impresión</dt><dd>${esc(o.imp)} · ${esc(o.col)}</dd><dt>Entrega</dt><dd>${fd(o.ent)}</dd><dt>Lote</dt><dd>${esc(o.lote||'—')}${o.final?' · '+esc(o.final):''}</dd></dl>
- <h3 style="font-size:16px;margin:18px 0 10px">Materias primas de origen</h3>${bs.length?bs.map(b=>`<p style="margin:0 0 6px;font-size:15px"><b>${esc(b.id)}</b> · ${b.a} cm · ${esc(b.mat)}<br><small style="color:var(--mute)">${esc(b.prov)} · remito ${esc(b.rem)} · lote proveedor ${esc(b.lp)}</small></p>`).join(''):'<p style="color:var(--mute);margin:0">Sin bobinas asignadas.</p>'}
+ <h3 style="font-size:16px;margin:18px 0 10px">Balance de materia prima</h3>${balHtml(o)}
+ ${bs.length?`<h3 style="font-size:16px;margin:18px 0 10px">Origen de las bobinas</h3>`+bs.map(b=>`<p style="margin:0 0 6px;font-size:15px"><b>${esc(b.id)}</b> · ${b.a} cm · ${esc(b.mat)}<br><small style="color:var(--mute)">${esc(b.prov)} · remito ${esc(b.rem)} · lote proveedor ${esc(b.lp)}</small></p>`).join(''):''}
  <div class="actions"><button class="btn pri" id="pdfOne">Informe del pedido PDF</button><button class="btn" id="prOne">Imprimir</button></div></div>
  <div class="card"><h3>Trazabilidad</h3><ol class="tl">${o.log.map(l=>`<li style="--dc:${colOf(l)}"><b>${esc(l.a)}</b><small>${esc(l.t)}${l.op?' · '+esc(l.op)+' · '+esc(l.maq):l.u?' · '+esc(l.u):''}</small>${l.con?`<span>Consumido ${num(l.con)} kg → obtenido ${num(l.obt)} kg <small style="display:inline">(merma ${(100-l.obt/l.con*100).toFixed(1)}%)</small></span>`:''}${l.d?`<small>${esc(l.d)}</small>`:''}</li>`).join('')}</ol></div></div>`;
  $('#pdfOne').onclick=()=>pdfPedido(o);$('#prOne').onclick=()=>pdfPedido(o,true);
@@ -631,8 +661,11 @@ function pdfPedido(o,print){
  const doc=nuevoPdf(`Informe de pedido NP ${o.np}`);if(!doc)return;
  const bs=[o.b50,o.b52].filter(Boolean).map(id=>bob(id)).filter(Boolean);
  doc.autoTable({startY:30,theme:'plain',styles:{fontSize:10,cellPadding:1.6},columnStyles:{0:{fontStyle:'bold',cellWidth:38}},body:[['Cliente',o.cli],['Trabajo',o.trab],['Fecha / entrega',fd(o.fecha)+' / '+fd(o.ent)],['Cantidad',num(o.cant)+' bolsas'],['Especificación',`${o.mat} · ${o.ancho}x${o.largo} mm · ${o.esp} µm · ${o.imp} (${o.col})`],['Estado',sub(o)],['Lote',(o.lote||'-')+(o.final?' · '+o.final:'')]]});
- doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Materias primas de origen',14,doc.lastAutoTable.finalY+9);
- doc.autoTable(Object.assign({startY:doc.lastAutoTable.finalY+12,head:[['Bobina','Ancho','Material','Proveedor','Remito','Lote proveedor']],body:bs.map(b=>[b.id,b.a+' cm',b.mat,b.prov,b.rem,b.lp])},HS));
+ doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Materia prima',14,doc.lastAutoTable.finalY+9);
+ const Bl=balance(o),pv=x=>x==null?'pendiente':num(x);
+ doc.autoTable(Object.assign({startY:doc.lastAutoTable.finalY+12,head:[['Bobina','Material','Proveedor / remito','Lote prov.','Destinado kg','Usado kg','Devuelto kg']],body:Bl.R.map(r=>[r.id+' ('+r.a+')',r.b?.mat||'',(r.b?.prov||'')+' / '+(r.b?.rem||''),r.b?.lp||'',num(r.dest),pv(r.usado),pv(r.sob)])},HS));
+ doc.setFontSize(10);doc.setFont('helvetica','normal');doc.text(`Materia prima usada: ${num(Bl.us)} kg · devuelta al stock: ${num(Bl.dev)} kg · producto obtenido: ${Bl.fin!=null?num(Bl.fin)+' kg':'-'} · merma: ${Bl.merma!=null?num(+Bl.merma.toFixed(1))+' kg ('+(Bl.merma/Bl.us*100).toFixed(1)+'%)':'-'}`,14,doc.lastAutoTable.finalY+6);
+ doc.lastAutoTable.finalY+=4;
  doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Trazabilidad',14,doc.lastAutoTable.finalY+9);
  doc.autoTable(Object.assign({startY:doc.lastAutoTable.finalY+12,head:[['Fecha','Movimiento','Responsable','Máquina','Consumido kg','Obtenido kg','Detalle']],body:o.log.map(l=>[l.t,l.a,l.op||l.u||'',l.maq||'',l.con?num(l.con):'',l.obt?num(l.obt):'',l.d||''])},HS));
  cerrarPdf(doc,'Pedido_NP_'+o.np,print);
@@ -651,7 +684,10 @@ function reporte(r,print){
   doc.autoTable(Object.assign({startY:30,head:[['Bobina','Ancho','Material','Kg','Proveedor','Estado']],body:L.map(b=>[b.id,b.a+' cm',b.mat,num(b.kg),b.prov,b.est+(b.est==='Reservada'?' NP '+b.np:'')])},HS));
   doc.setFontSize(10);doc.text(`Disponible: 50 cm ${num(t(50))} kg · 52 cm ${num(t(52))} kg`,14,doc.lastAutoTable.finalY+8);cerrarPdf(doc,'Stock_bobinas_'+hoy(),print)}
  if(r==='consumo'){const doc=nuevoPdf('Consumo y merma por pedido');if(!doc)return;
-  doc.autoTable(Object.assign({startY:30,head:[['N° NP','Etapa','Consumido kg','Obtenido kg','Merma']],body:consumo().map(x=>[x.np,x.et,num(x.con),num(x.obt),x.m+'%'])},HS));cerrarPdf(doc,'Consumo_por_pedido_'+hoy(),print)}
+  doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Materia prima por pedido',14,33);
+  doc.autoTable(Object.assign({startY:36,head:[['N° NP','Bobina','Destinado kg','Usado kg','Devuelto kg','Dif. vs destinado']],body:mpTabla().map(r=>[r.np,r.id+' ('+r.a+')',num(r.dest),r.usado!=null?num(r.usado):'pendiente',r.sob!=null?num(r.sob):'-',r.dif==null?'-':(r.dif>0?'+':'')+num(r.dif)])},HS));
+  doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Consumo y merma por etapa',14,doc.lastAutoTable.finalY+10);
+  doc.autoTable(Object.assign({startY:doc.lastAutoTable.finalY+13,head:[['N° NP','Etapa','Entrada kg','Obtenido kg','Merma']],body:consumo().map(x=>[x.np,x.et,num(x.con),num(x.obt),x.m+'%'])},HS));cerrarPdf(doc,'Materia_prima_y_merma_'+hoy(),print)}
 }
 $('#pdfAll').onclick=()=>pdfLista();$('#prAll').onclick=()=>pdfLista(true);
 for(const b of document.querySelectorAll('[data-r]'))b.onclick=()=>reporte(b.dataset.r,!!b.dataset.p);
