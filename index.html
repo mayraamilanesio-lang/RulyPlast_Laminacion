@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laminación Ruly Plast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a shipped plant-floor app, dense and calm
+   IDEA the company's own colours mark each stage, like ink stations on a film
+   PICTURE each order drawn as a strip of film passing through Bobinas, Impresión, Laminación, Refilado and Lote
+   COLOUR Ruly Plast cover: pale green band with bright green stripe, navy ink, stages in light to deep green
+   TYPE Archivo 800 display + Archivo text
+   LAYOUT top band with profile and tabs; working view fills the page; phone stacks everything */
+:root{color-scheme:light;--bg:#ffffff;--ink:#12191d;--mute:#5b6870;--panel:#f2f5f6;--line:#d9e1e4;--band:#d6f2b8;--bink:#2c3c58;--bmute:#4d5f7c;--g:#52b623;--navy:#2c3c58;--c:#a8de7c;--m:#52b623;--y:#2f8a1a;--warn:#b86e00;--ok:#0b7a4b;--bad:#b42318}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:var(--bink);padding:14px max(4vw,16px) 0;border-top:8px solid var(--g)}
+.brand{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;justify-content:space-between}
+.brand h1{font-size:22px}
+.brand h1 span{font-weight:500;color:var(--bmute)}
+.inks{display:inline-flex;gap:4px;vertical-align:middle;margin-right:10px}
+.inks i{width:12px;height:12px;border-radius:50%;display:block}
+.who{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--bmute)}
+.who select{min-height:40px;padding:6px 10px;border-radius:10px;border:1px solid #b9d99c;background:#fff;color:var(--navy);font-weight:600;font-size:15px}
+.tabs{display:flex;gap:4px;margin-top:14px;overflow-x:auto}
+.tabs a{flex:none;color:var(--bink);text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:600;min-height:44px}
+.tabs a[aria-current=page]{background:var(--bg)}
+.tabs a b{display:inline-block;min-width:22px;padding:0 6px;margin-left:6px;border-radius:11px;background:var(--g);color:#10280a;font-size:13px;text-align:center}
+.tabs a b.w{background:var(--warn);color:#fff}
+.tabs a b[hidden]{display:none}
+main{padding:24px max(4vw,16px) 48px;max-width:1280px;margin:0 auto}
+.view[hidden]{display:none}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.head h2{font-size:clamp(28px,4vw,40px)}
+.head p{margin:6px 0 0;color:var(--mute);max-width:64ch}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600}
+.btn:hover{background:var(--panel)}
+.btn.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn.pri:hover{opacity:.88}
+.btn.warn{color:var(--bad)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;max-width:calc(100% - 32px);z-index:9;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.card{border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--bg)}
+.card h3{font-size:18px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.f{display:flex;flex-direction:column;gap:6px}
+.f.w2{grid-column:span 2}
+label{font-size:14px;font-weight:600}
+label small{font-weight:400;color:var(--mute)}
+input,select,textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);min-height:44px;width:100%}
+textarea{min-height:70px;resize:vertical}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:center}
+.st{font-size:13px;font-weight:700;padding:4px 10px;border-radius:20px;white-space:nowrap;border:1px solid currentColor;display:inline-block}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:22px;padding:8px 14px;min-height:40px;font-weight:600;font-size:15px}
+.chip[aria-pressed=true]{background:var(--g);color:#10280a;border-color:var(--g)}
+.empty{padding:40px 20px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--panel);border-radius:14px;padding:14px 16px}
+.kpi span{display:block;font-size:14px;color:var(--mute)}
+.kpi b{font-size:clamp(24px,3vw,32px);font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.kpi small{color:var(--mute);font-size:14px;margin-left:4px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600;background:var(--panel)}
+tbody tr[data-id]{cursor:pointer}
+tbody tr[data-id]:hover{background:var(--panel)}
+tbody tr.sel{background:#e9f7dc}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nw{white-space:nowrap}
+.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tl li{position:relative;padding:0 0 14px 28px;border-left:3px solid var(--line);margin-left:7px;font-size:15px}
+.tl li:last-child{border-color:transparent}
+.tl li::before{content:"";position:absolute;left:-10px;top:2px;width:17px;height:17px;border-radius:50%;background:var(--dc,var(--navy));border:3px solid var(--bg)}
+.tl b{display:block}
+.tl small{color:var(--mute);display:block}
+dl.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;font-size:15px}
+dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;font-weight:600}
+.split{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+.lock{font-size:13px;color:var(--mute)}
+@media(max-width:860px){.split{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:8px 6px}.hide-s{display:none}}
+@media(max-width:420px){.f.w2{grid-column:auto}}
+</style>
+<header class="top">
+  <div class="brand">
+    <h1><span class="inks"><i style="background:var(--c)"></i><i style="background:var(--m)"></i><i style="background:var(--y)"></i><i style="background:var(--navy)"></i></span>Ruly Plast <span>· Gestión de laminación</span></h1>
+    <div class="who"><label for="perfil" style="font-weight:500">Ingresó como</label><select id="perfil"><option value="adm">Eugenia M. · Administración</option><option value="prod">Operario de planta · Producción</option></select></div>
+  </div>
+  <nav class="tabs" aria-label="Secciones">
+    <a href="#registrar" data-v="registrar">Registrar pedido</a>
+    <a href="#estados" data-v="estados">Estado de pedidos <b id="nAct">0</b></a>
+    <a href="#stock" data-v="stock">Stock de bobinas <b id="nObs" class="w" hidden>0</b></a>
+    <a href="#calidad" data-v="calidad">Calidad <b id="nNc" class="w" hidden>0</b></a>
+    <a href="#historial" data-v="historial">Historial y reportes</a>
+  </nav>
+</header>
+
+<main>
+<p class="lock" style="margin:-8px 0 16px">Prototipo de interfaz · Trabajo Final IES · los datos son de ejemplo y se guardan solo en este navegador · <button class="btn sm" id="reset" type="button">Restaurar ejemplos</button></p>
+
+<style>
+.reg{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
+fieldset{border:0;padding:0;margin:20px 0 0}
+legend{font-weight:800;font-size:15px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.verdict{padding:12px 14px;border-radius:10px;background:var(--panel);font-size:15px;margin-top:16px}
+.verdict b{display:block}
+.stock{display:flex;flex-direction:column;gap:8px}
+.bob{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--panel);font-size:15px}
+.roll{width:30px;height:30px;border-radius:50%;border:7px solid var(--c);background:var(--bg);flex:none}
+.roll.w52{border-color:var(--y)}
+.bob .k{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.bob small{color:var(--mute);display:block}
+@media(max-width:860px){.reg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="view" id="v-registrar">
+  <div class="head">
+    <div><h2>Registrar pedido de laminación</h2><p>Se carga desde la Nota de Pedido emitida en FlexiPyMe. Al guardar, el sistema verifica si hay bobinas para asignar y define el estado inicial.</p></div>
+  </div>
+  <div class="reg">
+    <form class="card" id="fReg" novalidate>
+      <h3>Datos del pedido</h3>
+      <div class="grid">
+        <div class="f"><label for="np">N° Nota de Pedido</label><input id="np" inputmode="numeric" required></div>
+        <div class="f"><label for="fecha">Fecha</label><input id="fecha" type="date" required></div>
+        <div class="f w2"><label for="cli">Cliente</label><input id="cli" list="clis" required></div>
+        <div class="f w2"><label for="trab">Nombre del trabajo / producto</label><input id="trab" required></div>
+        <div class="f"><label for="cant">Cantidad <small>(bolsas)</small></label><input id="cant" type="number" min="1" step="500" required></div>
+        <div class="f"><label for="ent">Fecha de entrega</label><input id="ent" type="date" required></div>
+      </div>
+      <datalist id="clis"></datalist>
+      <fieldset>
+        <legend><i style="background:var(--g)"></i>Especificación técnica</legend>
+        <div class="grid">
+          <div class="f"><label for="mat">Material</label><select id="mat"><option>BOPP + PEBD</option><option>BOPP + BOPP</option><option>PEBD + PEBD</option><option>PET + PEBD</option></select></div>
+          <div class="f"><label for="ancho">Ancho <small>(mm)</small></label><input id="ancho" type="number" value="300"></div>
+          <div class="f"><label for="largo">Largo <small>(mm)</small></label><input id="largo" type="number" value="400"></div>
+          <div class="f"><label for="esp">Espesor <small>(µm)</small></label><input id="esp" type="number" value="50"></div>
+          <div class="f"><label for="imp">Impresión</label><select id="imp"><option>1 cara</option><option>2 caras</option><option>Sin impresión</option></select></div>
+          <div class="f"><label for="col">Colores</label><input id="col" value="Negro"></div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend><i style="background:var(--navy)"></i>Materias primas asignadas</legend>
+        <div class="grid">
+          <div class="f w2"><label for="b50">Bobina 50 cm <small>(para impresión)</small></label><select id="b50"></select></div>
+          <div class="f w2"><label for="b52">Bobina 52 cm <small>(para laminación)</small></label><select id="b52"></select></div>
+        </div>
+        <div class="verdict" id="verd"></div>
+      </fieldset>
+      <div class="actions">
+        <button class="btn pri" type="submit" id="bSave">Guardar pedido</button>
+        <button class="btn" type="reset">Limpiar</button>
+        <span id="err" style="color:var(--bad);font-size:15px"></span>
+      </div>
+    </form>
+    <aside class="card">
+      <h3>Bobinas disponibles para laminación</h3>
+      <div class="stock" id="stockMini"></div>
+      <p style="margin:14px 0 0"><a href="#stock">Ver todo el stock y recibir bobinas</a></p>
+    </aside>
+  </div>
+</section>
+
+<style>
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:16px}
+.ord{border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.ord-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 12px;align-items:start}
+.ord-h h3{font-size:20px}
+.ord-h p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.film{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.cell{position:relative;padding:22px 6px 8px;font-size:13px;font-weight:600;text-align:center;background:var(--panel);color:var(--mute);line-height:1.2}
+.cell:first-child{border-radius:8px 0 0 8px}.cell:last-child{border-radius:0 8px 8px 0}
+.cell::before,.cell::after{content:"";position:absolute;top:6px;width:6px;height:6px;border-radius:2px;background:var(--bg)}
+.cell::before{left:8px}.cell::after{right:8px}
+.cell.done{background:var(--sc);color:var(--tx,#fff)}
+.cell.now{box-shadow:inset 0 0 0 2px var(--sc);color:var(--ink);background:var(--bg)}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px 14px;font-size:14px}
+.meta span{color:var(--mute);display:block;font-size:13px}
+.meta b{font-weight:600;white-space:nowrap}
+.ord .actions{margin-top:0}
+.alert{font-size:14px;color:var(--bad);font-weight:600}
+@media(max-width:480px){.cell{font-size:11px;padding:20px 2px 6px}}
+</style>
+<section class="view" id="v-estados" hidden>
+  <div class="head">
+    <div><h2>Estado de pedidos</h2><p>Cada etapa se registra con operario, máquina y cantidades. El pedido avanza solo cuando la etapa anterior está cerrada.</p></div>
+    <button class="btn" id="undo" disabled>Deshacer último cambio</button>
+  </div>
+  <div class="filters" id="fEst" style="margin-bottom:16px"></div>
+  <div class="board" id="board"></div>
+</section>
+
+<section class="view" id="v-stock" hidden>
+  <div class="head">
+    <div><h2>Stock de bobinas para laminación</h2><p>Las reservas y los consumos se registran solos desde los pedidos. Acá se cargan la recepción, la liberación o el rechazo de bobinas observadas y los ajustes por recuento.</p></div>
+    <button class="btn pri" id="bRecep">Recibir bobinas</button>
+  </div>
+  <div class="kpis" id="sKpi"></div>
+  <div class="filters" id="fStk" style="margin-bottom:14px"></div>
+  <div class="split">
+    <div class="tw"><table><thead><tr><th>Bobina</th><th>Ancho</th><th class="hide-s">Material</th><th>Kg</th><th class="hide-s">Proveedor</th><th>Estado</th></tr></thead><tbody id="tbS"></tbody></table></div>
+    <div id="detS"></div>
+  </div>
+</section>
+
+<section class="view" id="v-calidad" hidden>
+  <div class="head">
+    <div><h2>Calidad</h2><p>No conformidades de recepción y de producción, y reclamos de clientes y a proveedores, vinculados a un pedido, un lote o una bobina.</p></div>
+    <div class="filters"><button class="btn" id="bRecCli">Nuevo reclamo de cliente</button><button class="btn" id="bRecProv">Nuevo reclamo a proveedor</button></div>
+  </div>
+  <div class="filters" id="fNc" style="margin-bottom:14px"></div>
+  <div class="tw"><table><thead><tr><th>N°</th><th>Fecha</th><th>Tipo</th><th>Referencia</th><th class="hide-s">Descripción</th><th>Cantidad</th><th>Estado</th><th></th></tr></thead><tbody id="tbN"></tbody></table></div>
+  <p class="lock" style="margin-top:10px">Equivale a los registros RLP-RE-012 (reclamos de clientes), RLP-RE-013 (reclamos a proveedores) y RLP-RE-014 (no conformidades y acciones correctivas).</p>
+</section>
+
+<style>
+.tools{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px;align-items:end}
+.dl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.dl small{color:var(--mute);font-size:14px}
+.det{margin-top:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px}
+.reps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:28px 0 16px}
+.rep{border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.rep b{font-size:17px}
+.rep span{color:var(--mute);font-size:14px;flex:1}
+.rep div{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:760px){.tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tools .f:first-child{grid-column:1/-1}.det{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="view" id="v-historial" hidden>
+  <div class="head">
+    <div><h2>Historial y reportes</h2><p>Consulta de todos los pedidos con su trazabilidad: bobinas usadas, etapas, operarios, no conformidades y lote generado.</p></div>
+  </div>
+  <div class="tools">
+    <div class="f"><label for="q">Buscar</label><input id="q" placeholder="N° NP, cliente, trabajo, lote o bobina"></div>
+    <div class="f"><label for="hEst">Estado</label><select id="hEst"><option value="">Todos</option><option>Finalizado</option><option>Cancelado</option><option value="act">En curso</option></select></div>
+    <div class="f"><label for="d1">Desde</label><input id="d1" type="date"></div>
+    <div class="f"><label for="d2">Hasta</label><input id="d2" type="date"></div>
+  </div>
+  <div class="dl">
+    <button class="btn pri" id="pdfAll">Descargar informe PDF</button>
+    <button class="btn" id="prAll">Imprimir</button>
+    <button class="btn" id="csvAll">Exportar a Excel (CSV)</button>
+    <small id="dlNote"></small>
+  </div>
+  <div class="tw"><table><thead><tr><th>N° NP</th><th>Fecha</th><th>Cliente</th><th class="hide-s">Trabajo</th><th>Cantidad</th><th>Estado</th><th class="hide-s">Lote</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div id="det"></div>
+  <div class="reps">
+    <div class="rep"><b>Pedidos en curso</b><span>Pedidos no finalizados con su etapa actual y fecha de entrega.</span><div><button class="btn sm" data-r="curso">PDF</button><button class="btn sm" data-r="curso" data-p="1">Imprimir</button></div></div>
+    <div class="rep"><b>Stock disponible</b><span>Bobinas disponibles, reservadas y observadas, con kilos por ancho.</span><div><button class="btn sm" data-r="stock">PDF</button><button class="btn sm" data-r="stock" data-p="1">Imprimir</button></div></div>
+    <div class="rep"><b>Consumo por pedido</b><span>Kilos consumidos y obtenidos en cada etapa, con la merma de cada una.</span><div><button class="btn sm" data-r="consumo">PDF</button><button class="btn sm" data-r="consumo" data-p="1">Imprimir</button></div></div>
+  </div>
+  <h3 style="font-size:20px;margin:8px 0 12px">Consumo y merma por pedido</h3>
+  <div class="tw"><table><thead><tr><th>N° NP</th><th>Etapa</th><th>Consumido kg</th><th>Obtenido kg</th><th>Merma</th></tr></thead><tbody id="tbC"></tbody></table></div>
+</section>
+
+</main>
+
+<style>
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 24px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,15,18,.55)}
+.dlg{padding:22px}
+.dlg h3{font-size:22px;margin-bottom:6px}
+.dlg p{margin:0 0 16px;color:var(--mute);font-size:15px}
+.dlg .bar{height:6px;border-radius:3px;margin:-22px -22px 18px;background:var(--dc,var(--navy))}
+</style>
+<dialog id="dlg"><form class="dlg" id="fDlg" method="dialog"></form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const ahora=()=>{const d=new Date();return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+const fd=s=>{if(!s)return '';const [y,m,d]=s.split('-');return d+'/'+m+'/'+y};
+const num=n=>Number(n||0).toLocaleString('es-AR');
+
+const ETAPAS=[{k:'imp',n:'Impresión',c:'var(--c)',tx:'#10280a'},{k:'lam',n:'Laminación',c:'var(--m)',tx:'#10280a'},{k:'ref',n:'Refilado',c:'var(--y)'}];
+const OPER=['David Pereyra','Lucas Ferreyra','Mariano Sosa','Carla Gómez'];
+const MAQ={imp:['Impresora 1','Impresora 2'],lam:['Laminadora 1'],ref:['Refiladora 1']};
+const PROV=['ALLPACK S.A.','Grupo Simpa','NOVA S.R.L.','APC S.A.'];
+const ESTCOL={'Pendiente de materias primas':'var(--warn)','Registrado':'var(--mute)','En producción':'var(--y)','Finalizado':'var(--ok)','Cancelado':'var(--bad)'};
+const BCOL={Disponible:'var(--ok)',Reservada:'var(--navy)',Observada:'var(--warn)',Rechazada:'var(--bad)',Consumida:'var(--mute)',Baja:'var(--mute)'};
+const USERS={adm:'Eugenia M. (Administración)',prod:'Operario de planta (Producción)'};
+const PERM={adm:['pedido','mod','canc','hab','asig','recep','obs','ajuste','reclamo','cerrar'],prod:['hab','asig','etapa','lote','nc','cerrar']};
+const PNAME={pedido:'Administración',mod:'Administración',canc:'Administración',recep:'Administración',obs:'Administración',ajuste:'Administración',reclamo:'Administración',etapa:'Producción',lote:'Producción',nc:'Producción'};
+
+function seed(){
+ const B=(id,a,mat,kg,prov,rem,f,est,np,extra)=>({id,a,mat,kg:est==='Consumida'?0:kg,kg0:kg,prov,rem,lp:'LP-'+id.slice(2),f,est,np,mov:[{t:fd(f)+' 08:30',a:'Ingreso',d:`Remito ${rem} · ${prov} · control aprobado`,u:'Eugenia M.'},...(extra||[])]});
+ return {
+ user:'adm',
+ bob:[
+  B('B-2201',50,'BOPP 20 µm',118,'ALLPACK S.A.','0001-00045231','2026-11-10','Consumida','9071',[{t:'18/11/2026 09:12',a:'Reservada',d:'NP 9071'},{t:'19/11/2026 08:05',a:'Consumida',d:'Impresión NP 9071 · 118 kg'}]),
+  B('B-2202',52,'PEBD 40 µm',132,'Grupo Simpa','0003-00012877','2026-11-12','Consumida','9071',[{t:'18/11/2026 09:12',a:'Reservada',d:'NP 9071'},{t:'20/11/2026 11:30',a:'Consumida',d:'Laminación NP 9071 · 132 kg'}]),
+  B('B-2210',50,'BOPP 20 µm',120,'ALLPACK S.A.','0001-00045610','2026-11-24','Consumida','9088',[{t:'27/11/2026 08:30',a:'Reservada',d:'NP 9088'},{t:'02/12/2026 10:20',a:'Consumida',d:'Impresión NP 9088 · 120 kg'}]),
+  B('B-2211',52,'PEBD 40 µm',128,'Grupo Simpa','0003-00013002','2026-11-24','Reservada','9088',[{t:'27/11/2026 08:30',a:'Reservada',d:'NP 9088'}]),
+  B('B-2215',50,'BOPP 20 µm',121,'ALLPACK S.A.','0001-00045799','2026-11-28','Reservada','9101',[{t:'02/12/2026 11:03',a:'Reservada',d:'NP 9101'}]),
+  B('B-2216',52,'PEBD 40 µm',130,'NOVA S.R.L.','0002-00008123','2026-11-28','Reservada','9101',[{t:'02/12/2026 11:03',a:'Reservada',d:'NP 9101'}]),
+  B('B-2220',50,'BOPP 20 µm',119,'ALLPACK S.A.','0001-00045901','2026-12-01','Disponible'),
+  B('B-2221',50,'PET 12 µm',96,'APC S.A.','0004-00002211','2026-12-01','Disponible'),
+  B('B-2224',52,'PEBD 40 µm',131,'NOVA S.R.L.','0002-00008177','2026-12-01','Disponible'),
+  {id:'B-2226',a:52,mat:'PEBD 45 µm',kg:135,kg0:135,prov:'Grupo Simpa',rem:'0003-00013140',lp:'LP-2226',f:'2026-12-03',est:'Observada',mov:[{t:'03/12/2026 09:40',a:'Ingreso observado',d:'Remito 0003-00013140 · llegó sin protocolo de calidad · etiqueta amarilla',u:'Eugenia M.'}]}],
+ ord:[
+  {np:'9071',fecha:'2026-11-18',cli:'Menudencias del Centro S.R.L.',trab:'Bolsa laminada 30x40',cant:15000,ent:'2026-11-30',mat:'BOPP + PEBD',ancho:300,largo:400,esp:60,imp:'1 cara',col:'Rojo, negro',b50:'B-2201',b52:'B-2202',est:'Finalizado',et:{imp:1,lam:1,ref:1},lote:'L-9071',final:'14.820 bolsas',
+   log:[{t:'18/11/2026 09:12',a:'Pedido registrado',d:'Bobinas B-2201 y B-2202 asignadas',u:'Eugenia M.'},{t:'18/11/2026 10:40',a:'Habilitado para producción',u:'Eugenia M.'},{t:'19/11/2026 08:05',a:'Impresión',k:'imp',op:'David Pereyra',maq:'Impresora 1',con:118,obt:114},{t:'20/11/2026 11:30',a:'Laminación',k:'lam',op:'Mariano Sosa',maq:'Laminadora 1',con:246,obt:240},{t:'20/11/2026 12:10',a:'No conformidad NC-001',d:'Laminación · 4 kg con burbujas · rechazado como scrap',nc:1},{t:'21/11/2026 15:10',a:'Refilado',k:'ref',op:'Lucas Ferreyra',maq:'Refiladora 1',con:236,obt:228},{t:'21/11/2026 17:00',a:'Lote generado y pedido finalizado',d:'Lote L-9071 · 14.820 bolsas',u:'Operario de planta'}]},
+  {np:'9079',fecha:'2026-11-22',cli:'LAND L S.A.',trab:'Envase snack 20x30',cant:20000,ent:'2026-12-10',mat:'BOPP + BOPP',ancho:200,largo:300,esp:40,imp:'1 cara',col:'4 colores',est:'Cancelado',et:{},
+   log:[{t:'22/11/2026 09:50',a:'Pedido registrado',d:'Sin bobinas disponibles',u:'Eugenia M.'},{t:'25/11/2026 12:15',a:'Pedido cancelado',d:'El cliente modificó el diseño',u:'Eugenia M.'}]},
+  {np:'9088',fecha:'2026-11-27',cli:'LOGRO S.A.',trab:'Bolsa laminada 25x35',cant:10000,ent:'2026-12-09',mat:'BOPP + PEBD',ancho:250,largo:350,esp:55,imp:'2 caras',col:'Negro',b50:'B-2210',b52:'B-2211',est:'En producción',et:{imp:1},
+   log:[{t:'27/11/2026 08:30',a:'Pedido registrado',d:'Bobinas B-2210 y B-2211 asignadas',u:'Eugenia M.'},{t:'27/11/2026 09:00',a:'Habilitado para producción',u:'Eugenia M.'},{t:'02/12/2026 10:20',a:'Impresión',k:'imp',op:'Carla Gómez',maq:'Impresora 2',con:120,obt:116}]},
+  {np:'9101',fecha:'2026-12-02',cli:'Kika',trab:'Bolsa laminada 30x40',cant:15000,ent:'2026-12-16',mat:'BOPP + PEBD',ancho:300,largo:400,esp:50,imp:'2 caras',col:'Negro',b50:'B-2215',b52:'B-2216',est:'Registrado',et:{},
+   log:[{t:'02/12/2026 11:03',a:'Pedido registrado',d:'Bobinas B-2215 y B-2216 asignadas',u:'Eugenia M.'}]},
+  {np:'9105',fecha:'2026-12-04',cli:'Naranja X',trab:'Sobre laminado 15x22',cant:8000,ent:'2026-12-18',mat:'PET + PEBD',ancho:150,largo:220,esp:45,imp:'1 cara',col:'Naranja',est:'Pendiente de materias primas',et:{},
+   log:[{t:'04/12/2026 14:40',a:'Pedido registrado',d:'Sin bobinas suficientes',u:'Eugenia M.'}]}],
+ nc:[
+  {id:'NC-001',t:'20/11/2026 12:10',tipo:'No conformidad en producción',ref:'NP 9071 · Laminación',cant:'4 kg',desc:'Burbujas en el laminado al inicio de la bobina.',dest:'Rechazado como scrap',est:'Cerrada',acc:'Se ajustó la tensión de la laminadora antes de continuar.',u:'Operario de planta'},
+  {id:'NC-002',t:'03/12/2026 09:40',tipo:'Reclamo a proveedor',ref:'Bobina B-2226 · Grupo Simpa',cant:'135 kg',desc:'Bobina recibida sin protocolo de calidad.',dest:'Observada hasta recibir protocolo',est:'Abierta',u:'Eugenia M.'}]
+ };
+}
+
+let S;try{S=JSON.parse(localStorage.getItem('rp-lam2'))}catch(e){}
+if(!S||!S.ord||!S.nc)S=seed();
+const undoStack=[];
+const save=()=>{try{localStorage.setItem('rp-lam2',JSON.stringify(S))}catch(e){}};
+const snap=()=>{undoStack.push(JSON.stringify(S));if(undoStack.length>30)undoStack.shift();$('#undo').disabled=false};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2800)};
+const bob=id=>S.bob.find(b=>b.id===id);
+const ord=np=>S.ord.find(o=>o.np===np);
+const sub=o=>{if(o.est!=='En producción')return o.est;const d=ETAPAS.filter(e=>o.et[e.k]);return d.length?d[d.length-1].n+' finalizada':'En producción'};
+const activo=o=>o.est!=='Finalizado'&&o.est!=='Cancelado';
+const can=p=>PERM[S.user].includes(p);
+const uName=()=>S.user==='adm'?'Eugenia M.':'Operario de planta';
+const btn=(label,perm,attrs,cls='btn')=>can(perm)?`<button class="${cls}" ${attrs}>${label}</button>`:`<button class="${cls}" disabled title="Requiere perfil ${PNAME[perm]}">${label}</button>`;
+const bmov=(b,a,d)=>b.mov.push({t:ahora(),a,d,u:uName()});
+const nextB=()=>'B-'+(Math.max(...S.bob.map(b=>+b.id.slice(2)))+1);
+const nextNc=()=>'NC-'+String(S.nc.length+1).padStart(3,'0');
+
+/* ---------- Registrar ---------- */
+function fillReg(){
+ $('#clis').innerHTML=[...new Set(S.ord.map(o=>o.cli))].map(c=>`<option value="${esc(c)}">`).join('');
+ for(const a of [50,52]){
+  const sel=$('#b'+a),v=sel.value;
+  sel.innerHTML='<option value="">Sin asignar (no hay o se compra)</option>'+S.bob.filter(b=>b.a===a&&b.est==='Disponible').map(b=>`<option value="${esc(b.id)}">${esc(b.id)} · ${esc(b.mat)} · ${b.kg} kg</option>`).join('');
+  if([...sel.options].some(o=>o.value===v))sel.value=v;
+ }
+ const disp=S.bob.filter(b=>b.est==='Disponible').sort((x,y)=>x.a-y.a);
+ $('#stockMini').innerHTML=disp.length?disp.map(b=>`<div class="bob"><span class="roll ${b.a===52?'w52':''}"></span><div><b>${esc(b.id)}</b> · ${b.a} cm<small>${esc(b.mat)} · ${esc(b.prov)}</small></div><span class="k">${num(b.kg)} kg</span></div>`).join(''):'<p style="color:var(--mute);margin:0">No hay bobinas disponibles.</p>';
+ $('#bSave').disabled=!can('pedido');$('#bSave').title=can('pedido')?'':'Requiere perfil Administración';
+ verdict();
+}
+function verdict(){
+ const ok=$('#b50').value&&$('#b52').value;
+ $('#verd').innerHTML=(ok?'<b style="color:var(--ok)">Bobinas asignadas</b>El pedido queda <b style="display:inline">Registrado</b> y listo para habilitar en producción.':'<b style="color:var(--warn)">Faltan bobinas</b>El pedido queda en <b style="display:inline">Pendiente de materias primas</b> hasta que se reciban las bobinas.')+(can('pedido')?'':'<br><span style="color:var(--bad)">Con el perfil Producción no se pueden registrar pedidos.</span>');
+}
+$('#b50').addEventListener('change',verdict);$('#b52').addEventListener('change',verdict);
+$('#fReg').addEventListener('reset',()=>setTimeout(()=>{$('#fecha').value=hoy();$('#np').value=nextNp();$('#err').textContent='';verdict()}));
+$('#fReg').addEventListener('submit',e=>{
+ e.preventDefault();
+ if(!can('pedido'))return;
+ const g=id=>$('#'+id).value.trim();
+ const req=['np','fecha','cli','trab','cant','ent'].filter(id=>!g(id));
+ if(req.length){$('#err').textContent='Completá los campos obligatorios.';$('#'+req[0]).focus();return}
+ if(ord(g('np'))){$('#err').textContent='Ya existe un pedido con ese N° de Nota de Pedido.';$('#np').focus();return}
+ if(g('ent')<g('fecha')){$('#err').textContent='La fecha de entrega no puede ser anterior a la del pedido.';$('#ent').focus();return}
+ snap();
+ const b50=g('b50'),b52=g('b52'),ok=b50&&b52;
+ const o={np:g('np'),fecha:g('fecha'),cli:g('cli'),trab:g('trab'),cant:+g('cant'),ent:g('ent'),mat:g('mat'),ancho:+g('ancho'),largo:+g('largo'),esp:+g('esp'),imp:g('imp'),col:g('col'),b50:ok?b50:'',b52:ok?b52:'',est:ok?'Registrado':'Pendiente de materias primas',et:{},log:[{t:ahora(),a:'Pedido registrado',d:ok?`Bobinas ${b50} y ${b52} asignadas`:'Sin bobinas suficientes',u:uName()}]};
+ if(ok)for(const id of [b50,b52]){const b=bob(id);b.est='Reservada';b.np=o.np;bmov(b,'Reservada','NP '+o.np)}
+ S.ord.unshift(o);save();e.target.reset();render();
+ toast(`Pedido NP ${o.np} guardado como "${o.est}"`);
+ location.hash='estados';
+});
+
+/* ---------- Estados ---------- */
+let fEst='act';
+const FIL=[['act','En curso'],['Pendiente de materias primas','Pendientes de MP'],['Registrado','Registrados'],['En producción','En producción']];
+function board(){
+ $('#fEst').innerHTML=FIL.map(([k,n])=>`<button class="chip" data-f="${k}" aria-pressed="${fEst===k}">${n} · ${S.ord.filter(o=>k==='act'?activo(o):o.est===k).length}</button>`).join('');
+ const L=S.ord.filter(o=>fEst==='act'?activo(o):o.est===fEst);
+ $('#board').innerHTML=L.length?L.map(card).join(''):'<div class="empty">No hay pedidos en este estado. <a href="#registrar">Registrar un pedido</a></div>';
+}
+function card(o){
+ const cells=[{n:'Bobinas',c:'var(--navy)',done:o.est!=='Pendiente de materias primas'},...ETAPAS.map(e=>({n:e.n,c:e.c,tx:e.tx,done:!!o.et[e.k]})),{n:'Lote',c:'var(--navy)',done:o.est==='Finalizado'}];
+ const nowI=cells.findIndex(c=>!c.done);
+ const A=`data-np="${esc(o.np)}"`;
+ let act='';
+ if(o.est==='Pendiente de materias primas')act=btn('Asignar bobinas recibidas','asig',`data-a="asig" ${A}`,'btn pri');
+ else if(o.est==='Registrado')act=btn('Habilitar para producción','hab',`data-a="hab" ${A}`,'btn pri');
+ else{const nx=ETAPAS.find(e=>!o.et[e.k]);act=nx?btn('Registrar '+nx.n.toLowerCase(),'etapa',`data-a="etapa" data-k="${nx.k}" ${A}`,'btn pri'):btn('Generar lote y finalizar','lote',`data-a="lote" ${A}`,'btn pri');act+=btn('No conformidad','nc',`data-a="nc" ${A}`)}
+ if(o.est!=='En producción')act+=btn('Modificar','mod',`data-a="mod" ${A}`)+btn('Cancelar pedido','canc',`data-a="canc" ${A}`,'btn warn');
+ const last=o.log[o.log.length-1];
+ const late=o.ent<hoy()?`<span class="alert">Entrega vencida</span>`:'';
+ const ncs=o.log.filter(l=>l.nc).length;
+ return `<article class="ord">
+  <div class="ord-h"><div><h3>NP ${esc(o.np)} · ${esc(o.cli)}</h3><p>${esc(o.trab)} · ${num(o.cant)} bolsas · ${esc(o.mat)}</p></div><span class="st" style="color:${ESTCOL[o.est]}">${esc(sub(o))}</span></div>
+  <div class="film">${cells.map((c,i)=>`<div class="cell ${c.done?'done':i===nowI&&activo(o)?'now':''}" style="--sc:${c.c}${c.tx?';--tx:'+c.tx:''}">${c.n}</div>`).join('')}</div>
+  <div class="meta"><div><span>Entrega</span><b>${fd(o.ent)}</b></div><div><span>Bobina 50 cm</span><b>${esc(o.b50||'—')}</b></div><div><span>Bobina 52 cm</span><b>${esc(o.b52||'—')}</b></div><div><span>Último movimiento</span><b>${esc(last.t)}</b></div></div>
+  ${late||ncs?`<div>${late}${ncs?`<span class="alert" style="color:var(--warn)">${late?' · ':''}${ncs} no conformidad${ncs>1?'es':''} registrada${ncs>1?'s':''}</span>`:''}</div>`:''}
+  <div class="actions">${act}</div></article>`;
+}
+$('#fEst').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){fEst=b.dataset.f;board()}});
+$('#board').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)accion(b.dataset.a,ord(b.dataset.np),b.dataset.k)});
+$('#undo').addEventListener('click',()=>{const p=undoStack.pop();if(!p)return;const u=S.user;S=JSON.parse(p);S.user=u;save();render();$('#undo').disabled=!undoStack.length;toast('Se deshizo el último cambio')});
+
+const dlg=$('#dlg'),fD=$('#fDlg');
+const opSel=(id,arr,v)=>`<select id="${id}">${arr.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
+function abrir(color,html,onOk){
+ fD.innerHTML=`<div class="bar" style="--dc:${color}"></div>${html}<div class="actions"><button class="btn pri" value="ok">Confirmar</button><button class="btn" value="no" formnovalidate>Volver</button><span id="dErr" style="color:var(--bad);font-size:15px"></span></div>`;
+ fD.onsubmit=ev=>{if(ev.submitter&&ev.submitter.value==='no')return;const r=onOk();if(r){ev.preventDefault();$('#dErr').textContent=r}};
+ dlg.showModal();
+}
+const olog=(o,a,d,x)=>o.log.push(Object.assign({t:ahora(),a,d,u:uName()},x||{}));
+function accion(a,o,k){
+ if(!o)return;
+ if(a==='hab'){snap();o.est='En producción';olog(o,'Habilitado para producción');return done(o,'habilitado para producción')}
+ if(a==='canc')return abrir('var(--bad)',`<h3>Cancelar NP ${esc(o.np)}</h3><p>Las bobinas reservadas vuelven al stock disponible.</p><div class="f"><label for="mot">Motivo</label><input id="mot" required></div>`,()=>{
+  const m=$('#mot').value.trim();if(!m)return 'Indicá el motivo.';
+  snap();for(const id of [o.b50,o.b52]){const b=bob(id);if(b&&b.est==='Reservada'){b.est='Disponible';delete b.np;bmov(b,'Liberada','NP '+o.np+' cancelado')}}
+  o.est='Cancelado';olog(o,'Pedido cancelado',m);done(o,'cancelado')});
+ if(a==='mod')return abrir('var(--navy)',`<h3>Modificar NP ${esc(o.np)}</h3><p>Solo se puede modificar antes de iniciar la producción. Los cambios quedan en la trazabilidad.</p>
+  <div class="grid"><div class="f"><label for="mCant">Cantidad <small>(bolsas)</small></label><input id="mCant" type="number" value="${o.cant}"></div><div class="f"><label for="mEnt">Fecha de entrega</label><input id="mEnt" type="date" value="${esc(o.ent)}"></div>
+  <div class="f"><label for="mAn">Ancho <small>(mm)</small></label><input id="mAn" type="number" value="${o.ancho}"></div><div class="f"><label for="mLa">Largo <small>(mm)</small></label><input id="mLa" type="number" value="${o.largo}"></div>
+  <div class="f"><label for="mEs">Espesor <small>(µm)</small></label><input id="mEs" type="number" value="${o.esp}"></div><div class="f"><label for="mCol">Colores</label><input id="mCol" value="${esc(o.col)}"></div></div>`,()=>{
+  const nv={cant:+$('#mCant').value,ent:$('#mEnt').value,ancho:+$('#mAn').value,largo:+$('#mLa').value,esp:+$('#mEs').value,col:$('#mCol').value.trim()};
+  const L={cant:'cantidad',ent:'entrega',ancho:'ancho',largo:'largo',esp:'espesor',col:'colores'};
+  const ch=Object.keys(nv).filter(x=>String(nv[x])!==String(o[x]));
+  if(!ch.length)return 'No cambiaste ningún dato.';
+  if(!nv.cant||!nv.ent)return 'La cantidad y la fecha de entrega son obligatorias.';
+  snap();const d=ch.map(x=>`${L[x]}: ${x==='ent'?fd(o[x]):o[x]} → ${x==='ent'?fd(nv[x]):nv[x]}`).join(' · ');Object.assign(o,nv);olog(o,'Pedido modificado',d);done(o,'modificado')});
+ if(a==='asig'){
+  const op=w=>S.bob.filter(b=>b.a===w&&b.est==='Disponible').map(b=>b.id);
+  if(!op(50).length||!op(52).length)return toast('Faltan bobinas de 50 o 52 cm disponibles: recibilas desde Stock de bobinas');
+  return abrir('var(--navy)',`<h3>Asignar bobinas · NP ${esc(o.np)}</h3><p>Se reservan para este pedido y dejan de figurar como disponibles.</p><div class="grid"><div class="f"><label for="a50">Bobina 50 cm</label>${opSel('a50',op(50))}</div><div class="f"><label for="a52">Bobina 52 cm</label>${opSel('a52',op(52))}</div></div>`,()=>{
+   snap();o.b50=$('#a50').value;o.b52=$('#a52').value;for(const id of [o.b50,o.b52]){const b=bob(id);b.est='Reservada';b.np=o.np;bmov(b,'Reservada','NP '+o.np)}
+   o.est='Registrado';olog(o,'Bobinas asignadas',`${o.b50} y ${o.b52}`);done(o,'con bobinas asignadas')});
+ }
+ if(a==='etapa'){
+  const e=ETAPAS.find(x=>x.k===k),i=ETAPAS.indexOf(e);
+  const prev=i?o.log.filter(l=>l.k===ETAPAS[i-1].k).pop():null;
+  const bid=k==='imp'?o.b50:k==='lam'?o.b52:null,b=bob(bid);
+  const base=k==='imp'?b?.kg:k==='lam'?(prev?.obt||0)+(b?.kg||0):prev?.obt;
+  const sob=bid?`<div class="f w2"><label for="sob">Sobrante de la bobina ${esc(bid)} que vuelve al stock <small>(kg, opcional)</small></label><input id="sob" type="number" step="0.1" min="0" value="0"></div>`:'';
+  return abrir(e.c,`<h3>Registrar ${e.n.toLowerCase()} · NP ${esc(o.np)}</h3><p>${k==='imp'?`Bobina ${esc(o.b50)} de 50 cm (${b?.kg} kg).`:k==='lam'?`Bobina impresa + bobina ${esc(o.b52)} de 52 cm (${b?.kg} kg).`:'Material laminado de la etapa anterior.'}</p>
+   <div class="grid"><div class="f"><label for="op">Operario</label>${opSel('op',OPER)}</div><div class="f"><label for="maq">Máquina</label>${opSel('maq',MAQ[k])}</div>
+   <div class="f"><label for="con">Consumido <small>(kg)</small></label><input id="con" type="number" step="0.1" value="${base||''}"></div><div class="f"><label for="obt">Obtenido <small>(kg)</small></label><input id="obt" type="number" step="0.1"></div>
+   ${sob}<div class="f w2"><label for="obs">Observaciones</label><textarea id="obs" placeholder="Opcional"></textarea></div></div>`,()=>{
+    const con=+$('#con').value,obt=+$('#obt').value,s=bid?+$('#sob').value||0:0;
+    if(!con||!obt)return 'Cargá las cantidades consumida y obtenida.';
+    if(obt>con)return 'Lo obtenido no puede superar lo consumido.';
+    if(b&&s>=b.kg)return 'El sobrante tiene que ser menor que los kilos de la bobina.';
+    snap();o.et[k]=1;
+    if(b){if(s>0){b.kg=+(s.toFixed(1));b.est='Disponible';bmov(b,'Consumo parcial',`${e.n} NP ${o.np} · ${num(b.kg)} kg devueltos al stock`);delete b.np}else{bmov(b,'Consumida',`${e.n} NP ${o.np} · ${num(b.kg)} kg`);b.kg=0;b.est='Consumida'}}
+    olog(o,e.n,$('#obs').value.trim()+(s>0?(($('#obs').value.trim()?' · ':'')+`Sobrante de ${s} kg devuelto al stock`):''),{k,op:$('#op').value,maq:$('#maq').value,con,obt,u:undefined});
+    done(o,e.n.toLowerCase()+' registrada')});
+ }
+ if(a==='nc')return abrir('var(--warn)',`<h3>No conformidad · NP ${esc(o.np)}</h3><p>Material que no cumple la especificación en alguna etapa. Queda registrado en Calidad y en la trazabilidad del pedido.</p>
+  <div class="grid"><div class="f"><label for="nEt">Etapa</label>${opSel('nEt',ETAPAS.map(x=>x.n))}</div><div class="f"><label for="nKg">Cantidad afectada <small>(kg)</small></label><input id="nKg" type="number" step="0.1"></div>
+  <div class="f w2"><label for="nMot">Motivo</label><input id="nMot" placeholder="Ej.: arrugas, desregistro de impresión, burbujas"></div>
+  <div class="f w2"><label for="nDes">Destino</label>${opSel('nDes',['Observado para reprocesar','Rechazado como scrap'])}</div></div>`,()=>{
+  const kg=+$('#nKg').value,m=$('#nMot').value.trim();if(!kg||!m)return 'Indicá la cantidad y el motivo.';
+  snap();const id=nextNc();S.nc.unshift({id,t:ahora(),tipo:'No conformidad en producción',ref:`NP ${o.np} · ${$('#nEt').value}`,cant:kg+' kg',desc:m,dest:$('#nDes').value,est:'Abierta',u:uName()});
+  olog(o,'No conformidad '+id,`${$('#nEt').value} · ${kg} kg · ${m} · ${$('#nDes').value.toLowerCase()}`,{nc:1});done(o,'con no conformidad '+id)});
+ if(a==='lote')return abrir('var(--navy)',`<h3>Generar lote · NP ${esc(o.np)}</h3><p>El lote toma el número de la Nota de Pedido y queda vinculado a las bobinas ${esc(o.b50)} y ${esc(o.b52)}.</p><div class="grid"><div class="f"><label for="lt">N° de lote</label><input id="lt" value="L-${esc(o.np)}"></div><div class="f"><label for="fin">Cantidad final <small>(bolsas)</small></label><input id="fin" type="number" value="${o.cant}"></div></div>`,()=>{
+  const fin=+$('#fin').value;if(!fin)return 'Indicá la cantidad final.';
+  snap();o.lote=$('#lt').value.trim()||'L-'+o.np;o.final=num(fin)+' bolsas';o.est='Finalizado';
+  olog(o,'Lote generado y pedido finalizado',`Lote ${o.lote} · ${o.final}`);done(o,'finalizado')});
+}
+function done(o,msg){save();render();toast(`NP ${o.np} ${msg}`)}
+
+/* ---------- Stock ---------- */
+let fStk='activas',selB=null;
+const SFIL=[['activas','En stock'],['Disponible','Disponibles'],['Reservada','Reservadas'],['Observada','Observadas'],['Rechazada','Rechazadas'],['Consumida','Consumidas'],['todas','Todas']];
+const inStock=b=>['Disponible','Reservada','Observada'].includes(b.est);
+function stock(){
+ const sum=(f)=>{const L=S.bob.filter(f);return [L.length,L.reduce((t,b)=>t+b.kg,0)]};
+ const [n50,k50]=sum(b=>b.a===50&&b.est==='Disponible'),[n52,k52]=sum(b=>b.a===52&&b.est==='Disponible'),[nr,kr]=sum(b=>b.est==='Reservada'),[no,ko]=sum(b=>b.est==='Observada');
+ $('#sKpi').innerHTML=`<div class="kpi"><span>Disponibles 50 cm</span><b>${n50}</b><small>bobinas · ${num(k50)} kg</small></div><div class="kpi"><span>Disponibles 52 cm</span><b>${n52}</b><small>bobinas · ${num(k52)} kg</small></div><div class="kpi"><span>Reservadas para pedidos</span><b>${nr}</b><small>bobinas · ${num(kr)} kg</small></div><div class="kpi" style="${no?'background:#fdf1dc':''}"><span>Observadas</span><b style="${no?'color:var(--warn)':''}">${no}</b><small>bobinas · ${num(ko)} kg</small></div>`;
+ const pend=S.ord.filter(o=>o.est==='Pendiente de materias primas').length;
+ if(pend&&(!n50||!n52))$('#sKpi').insertAdjacentHTML('beforeend',`<div class="kpi" style="background:#fdecea"><span>Reposición necesaria</span><b style="color:var(--bad)">${pend}</b><small>pedido${pend>1?'s':''} esperando bobinas de ${!n50&&!n52?'50 y 52':!n50?'50':'52'} cm</small></div>`);
+ $('#fStk').innerHTML=SFIL.map(([k,n])=>`<button class="chip" data-f="${k}" aria-pressed="${fStk===k}">${n} · ${S.bob.filter(b=>k==='activas'?inStock(b):k==='todas'||b.est===k).length}</button>`).join('');
+ const L=S.bob.filter(b=>fStk==='activas'?inStock(b):fStk==='todas'||b.est===fStk).sort((x,y)=>y.id.localeCompare(x.id));
+ $('#tbS').innerHTML=L.length?L.map(b=>`<tr data-id="${esc(b.id)}" class="${b.id===selB?'sel':''}" tabindex="0"><td class="nw"><b>${esc(b.id)}</b></td><td class="nw">${b.a} cm</td><td class="hide-s">${esc(b.mat)}</td><td class="n">${num(b.kg)}</td><td class="hide-s">${esc(b.prov)}</td><td><span class="st" style="color:${BCOL[b.est]}">${esc(b.est)}${b.np&&b.est==='Reservada'?' NP '+esc(b.np):''}</span></td></tr>`).join(''):'<tr><td colspan="6" style="text-align:center;color:var(--mute);padding:30px">No hay bobinas en este estado.</td></tr>';
+ $('#bRecep').disabled=!can('recep');$('#bRecep').title=can('recep')?'':'Requiere perfil Administración';
+ detB();
+}
+function detB(){
+ const b=bob(selB);
+ if(!b){$('#detS').innerHTML='<div class="card"><p style="color:var(--mute);margin:0">Tocá una bobina para ver sus datos, sus movimientos y en qué pedido y lote se usó.</p></div>';return}
+ const usos=S.ord.filter(o=>o.b50===b.id||o.b52===b.id);
+ let act='';
+ if(b.est==='Observada')act=btn('Liberar: llegó el protocolo','obs','data-b="lib"','btn pri')+btn('Rechazar y devolver','obs','data-b="rech"','btn warn');
+ if(b.est==='Disponible'||b.est==='Reservada')act+=btn('Ajustar stock','ajuste','data-b="aj"');
+ $('#detS').innerHTML=`<div class="card"><div class="ord-h" style="margin-bottom:14px"><h3 style="margin:0">${esc(b.id)}</h3><span class="st" style="color:${BCOL[b.est]}">${esc(b.est)}</span></div>
+ <dl class="kv"><dt>Ancho</dt><dd>${b.a} cm (${b.a===50?'impresión':'laminación'})</dd><dt>Material</dt><dd>${esc(b.mat)}</dd><dt>Kilos</dt><dd>${num(b.kg)} kg de ${num(b.kg0)} kg ingresados</dd><dt>Proveedor</dt><dd>${esc(b.prov)}</dd><dt>Remito</dt><dd>${esc(b.rem)}</dd><dt>Lote proveedor</dt><dd>${esc(b.lp)}</dd><dt>Ingreso</dt><dd>${fd(b.f)}</dd><dt>Usada en</dt><dd>${usos.length?usos.map(o=>`<a href="#historial" data-np="${esc(o.np)}" class="goNp">NP ${esc(o.np)}</a>${o.lote?' → lote '+esc(o.lote):''}`).join(', '):'—'}</dd></dl>
+ ${act?`<div class="actions">${act}</div>`:''}
+ <h3 style="margin:20px 0 12px;font-size:16px">Movimientos</h3><ol class="tl">${b.mov.map(m=>`<li style="--dc:${/Rechaz/.test(m.a)?'var(--bad)':/observ/i.test(m.a)?'var(--warn)':/Consum/.test(m.a)?'var(--y)':/Ajuste/.test(m.a)?'var(--mute)':'var(--navy)'}"><b>${esc(m.a)}</b><small>${esc(m.t)}${m.u?' · '+esc(m.u):''}</small>${m.d?`<small>${esc(m.d)}</small>`:''}</li>`).join('')}</ol></div>`;
+}
+$('#fStk').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){fStk=b.dataset.f;stock()}});
+const pickB=e=>{const r=e.target.closest('tr[data-id]');if(r){selB=r.dataset.id;stock()}};
+$('#tbS').addEventListener('click',pickB);$('#tbS').addEventListener('keydown',e=>{if(e.key==='Enter')pickB(e)});
+document.addEventListener('click',e=>{const a=e.target.closest('.goNp');if(a){selNp=a.dataset.np;hist()}});
+$('#detS').addEventListener('click',e=>{
+ const x=e.target.closest('[data-b]');if(!x||x.disabled)return;const b=bob(selB);
+ if(x.dataset.b==='lib'){snap();b.est='Disponible';bmov(b,'Liberada','Protocolo de calidad recibido');const r=S.nc.find(n=>n.est==='Abierta'&&n.ref.startsWith('Bobina '+b.id));if(r){r.est='Cerrada';r.acc='El proveedor envió el protocolo; bobina liberada.'}save();render();toast(b.id+' liberada y disponible')}
+ if(x.dataset.b==='rech')abrir('var(--bad)',`<h3>Rechazar ${esc(b.id)}</h3><p>La bobina se identifica con etiqueta roja, se devuelve al proveedor y se genera un reclamo a proveedor en Calidad.</p><div class="f"><label for="rMot">Motivo</label><input id="rMot" value="No se recibió el protocolo de calidad"></div>`,()=>{
+  const m=$('#rMot').value.trim();if(!m)return 'Indicá el motivo.';
+  snap();b.est='Rechazada';bmov(b,'Rechazada',m+' · se devuelve a '+b.prov);
+  const r=S.nc.find(n=>n.est==='Abierta'&&n.ref.startsWith('Bobina '+b.id));
+  if(r){r.dest='Rechazada y devuelta al proveedor';r.desc+=' '+m+'.'}else S.nc.unshift({id:nextNc(),t:ahora(),tipo:'Reclamo a proveedor',ref:`Bobina ${b.id} · ${b.prov}`,cant:b.kg+' kg',desc:m,dest:'Rechazada y devuelta al proveedor',est:'Abierta',u:uName()});
+  save();render();toast(b.id+' rechazada · reclamo registrado en Calidad')});
+ if(x.dataset.b==='aj')abrir('var(--mute)',`<h3>Ajustar stock · ${esc(b.id)}</h3><p>Corrige la diferencia entre lo registrado (${num(b.kg)} kg) y lo que hay realmente.</p><div class="grid"><div class="f"><label for="ajKg">Kilos reales</label><input id="ajKg" type="number" step="0.1" value="${b.kg}"></div><div class="f"><label for="ajMot">Motivo</label>${opSel('ajMot',['Recuento físico','Error de carga','Bobina dañada en depósito'])}</div></div>`,()=>{
+  const kg=+$('#ajKg').value;if(isNaN(kg)||kg<0)return 'Ingresá un valor válido.';if(kg===b.kg)return 'Los kilos son iguales a los registrados.';
+  if(kg===0&&b.est==='Reservada')return 'Está reservada para NP '+b.np+': cancelá o reasigná el pedido antes de darla de baja.';
+  snap();const d=kg-b.kg;bmov(b,'Ajuste '+(d>0?'positivo':'negativo'),`${$('#ajMot').value} · ${num(b.kg)} → ${num(kg)} kg (${d>0?'+':''}${num(d)} kg)`);b.kg=kg;
+  if(kg===0)b.est='Baja';
+  save();render();toast('Stock de '+b.id+' ajustado')});
+});
+$('#bRecep').addEventListener('click',()=>{if(!can('recep'))return;abrir('var(--g)',`<h3>Recibir bobinas</h3><p>Controles de ingreso del Manual RLP-MN-002: documentación, estado físico y transporte (RLP-RE-005).</p>
+ <div class="grid"><div class="f w2"><label for="rProv">Proveedor</label>${opSel('rProv',PROV)}</div><div class="f"><label for="rRem">N° de remito</label><input id="rRem" placeholder="0001-00046001"></div><div class="f"><label for="rLp">Lote del proveedor</label><input id="rLp"></div>
+ <div class="f"><label for="rAn">Ancho</label>${opSel('rAn',['50 cm','52 cm'])}</div><div class="f"><label for="rMat">Material</label>${opSel('rMat',['BOPP 20 µm','PEBD 40 µm','PEBD 45 µm','PEBD 50 µm','PET 12 µm'])}</div>
+ <div class="f"><label for="rN">Cantidad de bobinas</label><input id="rN" type="number" min="1" max="20" value="2"></div><div class="f"><label for="rKg">Kilos por bobina</label><input id="rKg" type="number" step="0.1" value="125"></div>
+ <div class="f w2"><label for="rRes">Resultado del control</label>${opSel('rRes',['Aprobado: documentación, estado y transporte correctos','Observado: llegó sin protocolo de calidad','Rechazado: suciedad, plagas o material dañado'])}</div></div>`,()=>{
+  const rem=$('#rRem').value.trim(),n=+$('#rN').value,kg=+$('#rKg').value,res=$('#rRes').value.split(':')[0];
+  if(!rem)return 'Ingresá el número de remito.';if(!n||n<1||n>20)return 'La cantidad tiene que ser entre 1 y 20.';if(!kg)return 'Indicá los kilos.';
+  snap();const ids=[];const est={Aprobado:'Disponible',Observado:'Observada',Rechazado:'Rechazada'}[res];
+  for(let i=0;i<n;i++){const id=nextB();ids.push(id);S.bob.push({id,a:parseInt($('#rAn').value),mat:$('#rMat').value,kg,kg0:kg,prov:$('#rProv').value,rem,lp:$('#rLp').value.trim()||'—',f:hoy(),est,mov:[{t:ahora(),a:res==='Aprobado'?'Ingreso':'Ingreso '+res.toLowerCase(),d:`Remito ${rem} · ${$('#rRes').value}`,u:uName()}]})}
+  if(res!=='Aprobado')S.nc.unshift({id:nextNc(),t:ahora(),tipo:'Reclamo a proveedor',ref:`Bobina ${ids[0]}${n>1?' a '+ids[n-1]:''} · ${$('#rProv').value}`,cant:num(n*kg)+' kg',desc:$('#rRes').value.split(': ')[1],dest:res==='Observado'?'Observada hasta recibir protocolo':'Rechazada y devuelta al proveedor',est:'Abierta',u:uName()});
+  selB=ids[0];fStk='activas';save();render();toast(`${n} bobina${n>1?'s':''} ${res==='Aprobado'?'ingresada'+(n>1?'s':'')+' al stock':res==='Observado'?'en observación':'rechazada'+(n>1?'s':'')}`)})});
+
+/* ---------- Calidad ---------- */
+let fNc='Abierta';
+function calidad(){
+ $('#fNc').innerHTML=[['Abierta','Abiertas'],['Cerrada','Cerradas'],['','Todas']].map(([k,n])=>`<button class="chip" data-f="${k}" aria-pressed="${fNc===k}">${n} · ${S.nc.filter(x=>!k||x.est===k).length}</button>`).join('');
+ const L=S.nc.filter(x=>!fNc||x.est===fNc);
+ $('#tbN').innerHTML=L.length?L.map(x=>{const np=(x.ref.match(/NP (\d+)/)||[])[1];return `<tr><td class="nw"><b>${esc(x.id)}</b></td><td class="nw">${esc(x.t.slice(0,10))}</td><td>${esc(x.tipo)}</td><td>${np?`<a href="#historial" class="goNp" data-np="${esc(np)}">${esc(x.ref)}</a>`:esc(x.ref)}</td><td class="hide-s">${esc(x.desc)}<br><small style="color:var(--mute)">${esc(x.dest||'')}${x.acc?' · Acción: '+esc(x.acc):''}</small></td><td class="nw">${esc(x.cant)}</td><td><span class="st" style="color:${x.est==='Abierta'?'var(--warn)':'var(--ok)'}">${esc(x.est)}</span></td><td>${x.est==='Abierta'?btn('Cerrar','cerrar',`data-nc="${esc(x.id)}"`,'btn sm'):''}</td></tr>`}).join(''):'<tr><td colspan="8" style="text-align:center;color:var(--mute);padding:30px">No hay registros.</td></tr>';
+ for(const id of ['bRecCli','bRecProv']){$('#'+id).disabled=!can('reclamo');$('#'+id).title=can('reclamo')?'':'Requiere perfil Administración'}
+}
+$('#fNc').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){fNc=b.dataset.f;calidad()}});
+$('#tbN').addEventListener('click',e=>{const b=e.target.closest('[data-nc]');if(!b||b.disabled)return;const x=S.nc.find(n=>n.id===b.dataset.nc);
+ abrir('var(--ok)',`<h3>Cerrar ${esc(x.id)}</h3><p>${esc(x.tipo)} · ${esc(x.ref)}</p><div class="f"><label for="acc">Acción correctiva</label><textarea id="acc"></textarea></div>`,()=>{const a=$('#acc').value.trim();if(!a)return 'Describí la acción correctiva.';snap();x.est='Cerrada';x.acc=a;save();render();toast(x.id+' cerrada')})});
+$('#bRecCli').addEventListener('click',()=>{
+ const fin=S.ord.filter(o=>o.est==='Finalizado');if(!fin.length)return toast('No hay lotes entregados para reclamar');
+ abrir('var(--warn)',`<h3>Reclamo de cliente</h3><p>Al elegir el lote, el reclamo queda vinculado a su trazabilidad: bobinas, etapas, máquinas y operarios.</p><div class="grid"><div class="f w2"><label for="cLot">Lote</label><select id="cLot">${fin.map(o=>`<option value="${esc(o.np)}">${esc(o.lote)} · NP ${esc(o.np)} · ${esc(o.cli)}</option>`).join('')}</select></div><div class="f w2"><label for="cDes">Descripción del desvío</label><textarea id="cDes"></textarea></div><div class="f"><label for="cCant">Cantidad reclamada</label><input id="cCant" placeholder="Ej.: 500 bolsas"></div></div>`,()=>{
+  const d=$('#cDes').value.trim(),c=$('#cCant').value.trim();if(!d||!c)return 'Completá la descripción y la cantidad.';
+  const o=ord($('#cLot').value);snap();const id=nextNc();S.nc.unshift({id,t:ahora(),tipo:'Reclamo de cliente',ref:`NP ${o.np} · lote ${o.lote} · ${o.cli}`,cant:c,desc:d,dest:'En análisis',est:'Abierta',u:uName()});olog(o,'Reclamo de cliente '+id,d,{nc:1});save();render();toast('Reclamo '+id+' registrado')})});
+$('#bRecProv').addEventListener('click',()=>{
+ abrir('var(--warn)',`<h3>Reclamo a proveedor</h3><p>Se vincula a la bobina recibida, con su remito y lote del proveedor.</p><div class="grid"><div class="f w2"><label for="pB">Bobina</label><select id="pB">${S.bob.filter(b=>b.est!=='Rechazada').map(b=>`<option value="${esc(b.id)}">${esc(b.id)} · ${esc(b.prov)} · remito ${esc(b.rem)}</option>`).join('')}</select></div><div class="f w2"><label for="pDes">Descripción del desvío</label><textarea id="pDes"></textarea></div><div class="f"><label for="pCant">Cantidad</label><input id="pCant" placeholder="Ej.: 20 kg"></div></div>`,()=>{
+  const d=$('#pDes').value.trim(),c=$('#pCant').value.trim();if(!d||!c)return 'Completá la descripción y la cantidad.';
+  const b=bob($('#pB').value);snap();const id=nextNc();S.nc.unshift({id,t:ahora(),tipo:'Reclamo a proveedor',ref:`Bobina ${b.id} · ${b.prov}`,cant:c,desc:d,dest:'En análisis',est:'Abierta',u:uName()});bmov(b,'Reclamo '+id,d);save();render();toast('Reclamo '+id+' registrado')})});
+
+/* ---------- Historial y reportes ---------- */
+let selNp=null;
+function lista(){
+ const q=$('#q').value.trim().toLowerCase(),es=$('#hEst').value,d1=$('#d1').value,d2=$('#d2').value;
+ return S.ord.filter(o=>(!q||[o.np,o.cli,o.trab,o.lote,o.b50,o.b52].join(' ').toLowerCase().includes(q))&&(!es||(es==='act'?activo(o):o.est===es))&&(!d1||o.fecha>=d1)&&(!d2||o.fecha<=d2)).sort((x,y)=>y.fecha.localeCompare(x.fecha));
+}
+function consumo(){
+ const R=[];for(const o of [...S.ord].sort((x,y)=>y.fecha.localeCompare(x.fecha)))for(const l of o.log.filter(l=>l.k))R.push({np:o.np,et:ETAPAS.find(e=>e.k===l.k).n,con:l.con,obt:l.obt,m:(100-l.obt/l.con*100).toFixed(1)});return R;
+}
+function hist(){
+ const L=lista();
+ $('#tb').innerHTML=L.length?L.map(o=>`<tr data-id="${esc(o.np)}" class="${o.np===selNp?'sel':''}" tabindex="0"><td class="nw"><b>${esc(o.np)}</b></td><td class="nw">${fd(o.fecha)}</td><td>${esc(o.cli)}</td><td class="hide-s">${esc(o.trab)}</td><td class="n">${num(o.cant)}</td><td><span class="st" style="color:${ESTCOL[o.est]}">${esc(sub(o))}</span></td><td class="hide-s nw">${esc(o.lote||'—')}</td></tr>`).join(''):'<tr><td colspan="7" style="text-align:center;color:var(--mute);padding:30px">Ningún pedido coincide con los filtros.</td></tr>';
+ $('#dlNote').textContent=(DL||!inClaude)?`El informe incluye los ${L.length} pedidos filtrados.`:'Las descargas se habilitan al abrir la página publicada en Claude.';
+ $('#tbC').innerHTML=consumo().map(r=>`<tr><td class="nw"><b>${esc(r.np)}</b></td><td>${esc(r.et)}</td><td class="n">${num(r.con)}</td><td class="n">${num(r.obt)}</td><td class="n" style="${r.m>4?'color:var(--bad);font-weight:700':''}">${r.m}%</td></tr>`).join('')||'<tr><td colspan="5" style="color:var(--mute)">Todavía no hay etapas registradas.</td></tr>';
+ detalle();
+}
+function detalle(){
+ const o=ord(selNp);
+ if(!o){$('#det').innerHTML='<p style="color:var(--mute);margin-top:16px">Tocá un pedido para ver su trazabilidad completa.</p>';return}
+ const colOf=l=>l.k?ETAPAS.find(e=>e.k===l.k).c:l.nc?'var(--warn)':/finaliz/.test(l.a)?'var(--ok)':/cancel/.test(l.a)?'var(--bad)':'var(--navy)';
+ const bs=[o.b50,o.b52].filter(Boolean).map(id=>bob(id)).filter(Boolean);
+ $('#det').innerHTML=`<div class="det"><div class="card"><div class="ord-h" style="margin-bottom:14px"><h3 style="margin:0">NP ${esc(o.np)}</h3><span class="st" style="color:${ESTCOL[o.est]}">${esc(sub(o))}</span></div>
+ <dl class="kv"><dt>Cliente</dt><dd>${esc(o.cli)}</dd><dt>Trabajo</dt><dd>${esc(o.trab)}</dd><dt>Cantidad</dt><dd>${num(o.cant)} bolsas</dd><dt>Especificación</dt><dd>${esc(o.mat)} · ${o.ancho}×${o.largo} mm · ${o.esp} µm</dd><dt>Impresión</dt><dd>${esc(o.imp)} · ${esc(o.col)}</dd><dt>Entrega</dt><dd>${fd(o.ent)}</dd><dt>Lote</dt><dd>${esc(o.lote||'—')}${o.final?' · '+esc(o.final):''}</dd></dl>
+ <h3 style="font-size:16px;margin:18px 0 10px">Materias primas de origen</h3>${bs.length?bs.map(b=>`<p style="margin:0 0 6px;font-size:15px"><b>${esc(b.id)}</b> · ${b.a} cm · ${esc(b.mat)}<br><small style="color:var(--mute)">${esc(b.prov)} · remito ${esc(b.rem)} · lote proveedor ${esc(b.lp)}</small></p>`).join(''):'<p style="color:var(--mute);margin:0">Sin bobinas asignadas.</p>'}
+ <div class="actions"><button class="btn pri" id="pdfOne">Informe del pedido PDF</button><button class="btn" id="prOne">Imprimir</button></div></div>
+ <div class="card"><h3>Trazabilidad</h3><ol class="tl">${o.log.map(l=>`<li style="--dc:${colOf(l)}"><b>${esc(l.a)}</b><small>${esc(l.t)}${l.op?' · '+esc(l.op)+' · '+esc(l.maq):l.u?' · '+esc(l.u):''}</small>${l.con?`<span>Consumido ${num(l.con)} kg → obtenido ${num(l.obt)} kg <small style="display:inline">(merma ${(100-l.obt/l.con*100).toFixed(1)}%)</small></span>`:''}${l.d?`<small>${esc(l.d)}</small>`:''}</li>`).join('')}</ol></div></div>`;
+ $('#pdfOne').onclick=()=>pdfPedido(o);$('#prOne').onclick=()=>pdfPedido(o,true);
+ for(const b of document.querySelectorAll('#det button'))b.disabled=inClaude&&!DL;
+}
+for(const id of ['q','hEst','d1','d2'])$('#'+id).addEventListener('input',hist);
+const pickO=e=>{const r=e.target.closest('tr[data-id]');if(r){selNp=r.dataset.id;hist()}};
+$('#tb').addEventListener('click',pickO);$('#tb').addEventListener('keydown',e=>{if(e.key==='Enter')pickO(e)});
+
+/* ---------- Descargas ---------- */
+let DL=null;
+const inClaude=!!(window.claude&&window.claude.use);
+const setDl=()=>{const off=inClaude&&!DL;for(const b of document.querySelectorAll('#pdfAll,#prAll,#csvAll,[data-r]'))b.disabled=off};
+try{if(inClaude)window.claude.use('downloads').then(d=>{DL=d;setDl();hist()}).catch(()=>{})}catch(e){}
+async function guardar(filename,data){
+ if(!DL){if(inClaude){toast('Las descargas no están disponibles en esta vista');return}
+  const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data])),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Archivo listo: '+filename);return}
+ try{await DL.save({filename,data});toast('Archivo listo: '+filename)}catch(e){toast('No se pudo descargar el archivo')}
+}
+const NAVY=[44,60,88];
+function nuevoPdf(titulo,land){
+ const J=window.jspdf;if(!J){toast('No se pudo cargar el generador de PDF');return null}
+ const doc=new J.jsPDF({orientation:land?'landscape':'portrait',unit:'mm',format:'a4'});
+ const W=doc.internal.pageSize.getWidth();
+ doc.setFillColor(82,182,35);doc.rect(0,0,W,4,'F');
+ [[168,222,124],[82,182,35],[47,138,26],NAVY].forEach((c,i)=>{doc.setFillColor(...c);doc.circle(16+i*6,15,2,'F')});
+ doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(...NAVY);doc.text(titulo,40,17);
+ doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(`Ruly Plast · Sistema de Gestión de Producción y Stock · emitido ${ahora()} por ${USERS[S.user]}`,14,25);doc.setTextColor(0);
+ return doc;
+}
+function cerrarPdf(doc,name,print){
+ const n=doc.internal.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text(`Página ${i} de ${n}`,doc.internal.pageSize.getWidth()-14,doc.internal.pageSize.getHeight()-8,{align:'right'})}
+ if(print)doc.autoPrint();
+ guardar(name+(print?'_imprimir':'')+'.pdf',doc.output('blob'));
+}
+const HS={headStyles:{fillColor:NAVY},styles:{fontSize:9}};
+function pdfPedido(o,print){
+ const doc=nuevoPdf(`Informe de pedido NP ${o.np}`);if(!doc)return;
+ const bs=[o.b50,o.b52].filter(Boolean).map(id=>bob(id)).filter(Boolean);
+ doc.autoTable({startY:30,theme:'plain',styles:{fontSize:10,cellPadding:1.6},columnStyles:{0:{fontStyle:'bold',cellWidth:38}},body:[['Cliente',o.cli],['Trabajo',o.trab],['Fecha / entrega',fd(o.fecha)+' / '+fd(o.ent)],['Cantidad',num(o.cant)+' bolsas'],['Especificación',`${o.mat} · ${o.ancho}x${o.largo} mm · ${o.esp} µm · ${o.imp} (${o.col})`],['Estado',sub(o)],['Lote',(o.lote||'-')+(o.final?' · '+o.final:'')]]});
+ doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Materias primas de origen',14,doc.lastAutoTable.finalY+9);
+ doc.autoTable(Object.assign({startY:doc.lastAutoTable.finalY+12,head:[['Bobina','Ancho','Material','Proveedor','Remito','Lote proveedor']],body:bs.map(b=>[b.id,b.a+' cm',b.mat,b.prov,b.rem,b.lp])},HS));
+ doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Trazabilidad',14,doc.lastAutoTable.finalY+9);
+ doc.autoTable(Object.assign({startY:doc.lastAutoTable.finalY+12,head:[['Fecha','Movimiento','Responsable','Máquina','Consumido kg','Obtenido kg','Detalle']],body:o.log.map(l=>[l.t,l.a,l.op||l.u||'',l.maq||'',l.con?num(l.con):'',l.obt?num(l.obt):'',l.d||''])},HS));
+ cerrarPdf(doc,'Pedido_NP_'+o.np,print);
+}
+function pdfLista(print){
+ const L=lista(),doc=nuevoPdf('Historial de pedidos de laminación',true);if(!doc)return;
+ doc.autoTable(Object.assign({startY:30,head:[['N° NP','Fecha','Cliente','Trabajo','Cantidad','Bobinas','Estado','Lote','Entrega']],body:L.map(o=>[o.np,fd(o.fecha),o.cli,o.trab,num(o.cant),[o.b50,o.b52].filter(Boolean).join(' / ')||'-',sub(o),o.lote||'-',fd(o.ent)])},HS));
+ doc.setFontSize(9);doc.text(`Total: ${L.length} pedidos · ${L.filter(o=>o.est==='Finalizado').length} finalizados · ${L.filter(activo).length} en curso · ${L.filter(o=>o.est==='Cancelado').length} cancelados`,14,doc.lastAutoTable.finalY+8);
+ cerrarPdf(doc,'Historial_pedidos_'+hoy(),print);
+}
+function reporte(r,print){
+ if(r==='curso'){const L=S.ord.filter(activo),doc=nuevoPdf('Pedidos en curso',true);if(!doc)return;
+  doc.autoTable(Object.assign({startY:30,head:[['N° NP','Cliente','Trabajo','Cantidad','Estado actual','Bobinas','Entrega','Atraso']],body:L.map(o=>[o.np,o.cli,o.trab,num(o.cant),sub(o),[o.b50,o.b52].filter(Boolean).join(' / ')||'Sin asignar',fd(o.ent),o.ent<hoy()?'Vencida':''])},HS));cerrarPdf(doc,'Pedidos_en_curso_'+hoy(),print)}
+ if(r==='stock'){const L=S.bob.filter(inStock).sort((x,y)=>x.a-y.a||x.est.localeCompare(y.est)),doc=nuevoPdf('Stock de bobinas para laminación');if(!doc)return;
+  const t=a=>S.bob.filter(b=>b.a===a&&b.est==='Disponible').reduce((s,b)=>s+b.kg,0);
+  doc.autoTable(Object.assign({startY:30,head:[['Bobina','Ancho','Material','Kg','Proveedor','Estado']],body:L.map(b=>[b.id,b.a+' cm',b.mat,num(b.kg),b.prov,b.est+(b.est==='Reservada'?' NP '+b.np:'')])},HS));
+  doc.setFontSize(10);doc.text(`Disponible: 50 cm ${num(t(50))} kg · 52 cm ${num(t(52))} kg`,14,doc.lastAutoTable.finalY+8);cerrarPdf(doc,'Stock_bobinas_'+hoy(),print)}
+ if(r==='consumo'){const doc=nuevoPdf('Consumo y merma por pedido');if(!doc)return;
+  doc.autoTable(Object.assign({startY:30,head:[['N° NP','Etapa','Consumido kg','Obtenido kg','Merma']],body:consumo().map(x=>[x.np,x.et,num(x.con),num(x.obt),x.m+'%'])},HS));cerrarPdf(doc,'Consumo_por_pedido_'+hoy(),print)}
+}
+$('#pdfAll').onclick=()=>pdfLista();$('#prAll').onclick=()=>pdfLista(true);
+for(const b of document.querySelectorAll('[data-r]'))b.onclick=()=>reporte(b.dataset.r,!!b.dataset.p);
+$('#csvAll').onclick=()=>{
+ const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const rows=[['N° NP','Fecha','Cliente','Trabajo','Cantidad','Material','Bobina 50','Bobina 52','Estado','Lote','Entrega'],...lista().map(o=>[o.np,fd(o.fecha),o.cli,o.trab,o.cant,o.mat,o.b50,o.b52,sub(o),o.lote,fd(o.ent)])];
+ guardar(`Historial_pedidos_${hoy()}.csv`,new Blob(['﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv'}));
+};
+
+/* ---------- Navegación y perfil ---------- */
+const nextNp=()=>String(Math.max(0,...S.ord.map(o=>+o.np||0))+1);
+function render(){
+ $('#nAct').textContent=S.ord.filter(activo).length;
+ const no=S.bob.filter(b=>b.est==='Observada').length,nn=S.nc.filter(x=>x.est==='Abierta').length;
+ $('#nObs').hidden=!no;$('#nObs').textContent=no;$('#nNc').hidden=!nn;$('#nNc').textContent=nn;
+ $('#perfil').value=S.user;
+ fillReg();board();stock();calidad();hist();setDl();
+}
+function route(){
+ const V=['registrar','estados','stock','calidad','historial'],h=location.hash.slice(1),v=V.includes(h)?h:'estados';
+ for(const s of document.querySelectorAll('.view'))s.hidden=s.id!=='v-'+v;
+ for(const a of document.querySelectorAll('.tabs a')){if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+}
+$('#perfil').addEventListener('change',e=>{S.user=e.target.value;save();render();toast('Ingresaste como '+USERS[S.user])});
+$('#reset').addEventListener('click',()=>{snap();S=seed();selNp='9071';selB=null;save();render();toast('Se restauraron los datos de ejemplo')});
+window.addEventListener('hashchange',route);
+$('#fecha').value=hoy();$('#np').value=nextNp();
+selNp='9071';
+render();route();
+}
+</script>
+</body>
+</html>
